@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusPanel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f8;--surface:#fff;--panel:#fff;--border:#e4e7ec;--border2:#d3d8e0;--text:#1a1f2e;--text2:#586174;--text3:#8892a4;--accent:#3a6df0;--accent2:#2d58cf;--accent-soft:rgba(58,109,240,.1);--green:#12a37f;--red:#e5484d;--amber:#c97f00;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05);--r:8px}
+[data-theme=dark]{--bg:#0e1015;--surface:#15181f;--panel:#191c24;--border:#252935;--border2:#323847;--text:#e6e9f0;--text2:#9aa3b5;--text3:#677085;--accent:#6e94ff;--accent2:#5a82f5;--accent-soft:rgba(110,148,255,.14);--green:#34d3a8;--red:#ff6b70;--amber:#f2b134;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:var(--accent);cursor:pointer}
+[hidden]{display:none!important}
+.grow{flex:1}
+.muted{color:var(--text2)}
+small{color:var(--text3);font-size:12px}
+.in{width:100%;padding:9px 12px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.in{resize:vertical;min-height:90px}
+select.in{cursor:pointer}
+.sel-sm{padding:5px 8px;font-size:12px;width:auto}
+.lbl{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.fg{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r);border:1px solid transparent;font-size:13px;font-weight:600;transition:background .15s,border-color .15s;white-space:nowrap;background:none;color:var(--text)}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent2)}
+.btn.ghost{border-color:var(--border2)}.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sred{background:rgba(229,72,77,.1);color:var(--red)}.btn.sred:hover{background:rgba(229,72,77,.18)}
+.btn.sgreen{background:rgba(18,163,127,.12);color:var(--green)}.btn.sgreen:hover{background:rgba(18,163,127,.2)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r);border:none;background:transparent;color:var(--text2);position:relative}
+.icon-btn:hover{background:var(--accent-soft);color:var(--text)}
+.badge,.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.badge.r-Admin{background:rgba(201,127,0,.12);color:var(--amber)}
+.badge.r-Editor{background:rgba(18,163,127,.12);color:var(--green)}
+.badge.r-User{background:var(--border);color:var(--text2)}
+.chip.amber{background:rgba(201,127,0,.14);color:var(--amber)}
+.chip.red{background:rgba(229,72,77,.12);color:var(--red)}
+.chip.green{background:rgba(18,163,127,.12);color:var(--green)}
+.av{border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:600;flex-shrink:0}
+
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+.login-tools{position:absolute;top:16px;right:16px;display:flex;gap:6px;align-items:center}
+.login-card{width:400px;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:34px 32px;box-shadow:var(--shadow)}
+.login-card h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.login-card h1 span{color:var(--accent)}
+.login-card .sub{color:var(--text2);margin-bottom:22px}
+.lang{width:auto;padding:6px 8px;font-size:12px}
+.err{color:var(--red);font-size:13px;margin-bottom:10px}
+.demo{background:var(--accent-soft);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.7}
+.demo b{color:var(--text)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin-bottom:14px}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+.login-links{display:flex;justify-content:center;margin-top:14px;font-size:13px}
+
+/* app shell */
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 18px;position:sticky;top:0;z-index:50}
+.logo{font-weight:700;font-size:17px;margin-right:4px}
+.logo span{color:var(--accent)}
+.me-chip{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 8px;border-radius:var(--r)}
+.me-chip:hover{background:var(--accent-soft)}
+.me-txt{display:flex;flex-direction:column;line-height:1.2}
+.me-txt b{font-size:13px}
+.only-m{display:none}
+.layout{display:flex;max-width:1280px;margin:0 auto;padding:22px 18px;gap:22px}
+.sidebar{width:216px;flex-shrink:0}
+.sb-g{font-size:11px;font-weight:600;color:var(--text3);padding:0 10px;margin:16px 0 6px}
+.sb-g:first-child{margin-top:0}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);color:var(--text2);font-weight:500;cursor:pointer;user-select:none;margin-bottom:2px}
+.nav:hover{background:var(--accent-soft);color:var(--text)}
+.nav.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nbadge{margin-left:auto;background:var(--border);color:var(--text2);border-radius:10px;padding:0 7px;font-size:11px;font-weight:600}
+.nbadge.hot{background:var(--accent);color:#fff}
+.main{flex:1;min-width:0}
+.sb-overlay{display:none}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{font-size:22px;font-weight:700}
+.ph p{color:var(--text2);font-size:13px;margin-top:2px}
+.ph-r{display:flex;gap:8px;flex-wrap:wrap}
+
+/* bell */
+.bell-wrap{position:relative}
+.cnt{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.bell-panel{display:none;position:absolute;right:0;top:42px;width:340px;max-width:92vw;background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:80;max-height:420px;overflow:auto}
+.bell-panel.open{display:block}
+.bp-head{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.bp-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
+.bp-item:hover{background:var(--accent-soft)}
+.bp-item.unread{border-left:3px solid var(--accent)}
+.empty{padding:26px;text-align:center;color:var(--text3);font-size:13px}
+
+/* cards, stats */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h3{font-size:14px;font-weight:600;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat.click{cursor:pointer}.stat.click:hover{border-color:var(--accent)}
+.sl{font-size:12px;color:var(--text2);font-weight:500}
+.sv{font-size:28px;font-weight:700;margin-top:2px}
+.ss{font-size:12px;color:var(--text3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart{width:100%;height:auto}
+.chart .grid{stroke:var(--border)}
+.chart .axis{fill:var(--text3);font-size:10px}
+.chart .bar{fill:var(--accent)}
+.hbar{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.hbar .nm{width:130px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.row-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.row-item:last-child{border-bottom:none}
+.row-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px}
+.toolbar .in{width:auto;min-width:140px}
+.search{position:relative;flex:1;min-width:200px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3)}
+.search .in{padding-left:34px;width:100%}
+.tagbar{margin-bottom:12px}
+
+/* posts */
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.post-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:border-color .15s}
+.post-card:hover{border-color:var(--border2)}
+.post-card.pinned{border-color:var(--amber)}
+.post-img{height:150px;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;color:var(--text3)}
+.post-img img{width:100%;height:100%;object-fit:cover}
+.img-badges{position:absolute;top:8px;left:8px;display:flex;gap:6px}
+.post-body{padding:14px 16px;flex:1}
+.post-cat{font-size:11px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.post-title{font-size:16px;font-weight:600;line-height:1.3;cursor:pointer;margin-bottom:8px}
+.post-title:hover{color:var(--accent)}
+.post-meta{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);margin-bottom:8px;flex-wrap:wrap}
+.sep{color:var(--text3)}
+.post-ex{font-size:13px;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12px;color:var(--text2);background:var(--bg);border:1px solid var(--border);padding:1px 8px;border-radius:12px;cursor:pointer}
+.tag:hover{color:var(--accent);border-color:var(--accent)}
+.post-foot{display:flex;align-items:center;gap:4px;padding:8px 10px;border-top:1px solid var(--border);flex-wrap:wrap}
+.act{display:inline-flex;align-items:center;gap:5px;background:none;border:none;color:var(--text2);padding:5px 8px;border-radius:6px;font-size:12px;font-weight:500}
+.act:hover{background:var(--accent-soft)}
+.act.static{cursor:default}.act.static:hover{background:none}
+.act.on{color:var(--accent)}.act.on.red{color:var(--red)}
+.act.g:hover{color:var(--green)}.act.r:hover{color:var(--red)}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;font-size:13px;color:var(--text2)}
+
+/* tables */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--text3);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border2);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.ucell{display:flex;align-items:center;gap:10px}
+.ucell small{display:block}
+.acts{display:flex;gap:6px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,12,18,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;backdrop-filter:blur(3px)}
+.modal-box{background:var(--panel);border:1px solid var(--border2);border-radius:14px;padding:26px 28px;width:480px;max-width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-box.wide{width:640px}
+.mtitle{font-size:18px;font-weight:700;margin-bottom:18px;padding-right:30px}
+.mclose{position:absolute;top:14px;right:14px}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.ask-msg{font-size:14px;margin-bottom:6px}
+.note{background:var(--accent-soft);border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--text2);margin-bottom:14px}
+.note.red{background:rgba(229,72,77,.1);color:var(--red)}
+.img-pick{display:flex;gap:8px;margin-bottom:8px}
+.img-prev img{max-height:120px;border-radius:8px;border:1px solid var(--border2)}
+.pm-img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:14px}
+.pm-acts{display:flex;gap:6px;margin:14px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.rich{font-size:14px;line-height:1.7;word-break:break-word}
+.rich p{margin-bottom:10px}
+.rich ul,.rich ol{margin:0 0 10px 22px}
+.rich h3{margin:12px 0 6px;font-size:16px}
+.rich blockquote{border-left:3px solid var(--border2);padding-left:12px;color:var(--text2);margin-bottom:10px}
+.cm{display:flex;gap:10px;margin-bottom:12px}
+.cm-b{flex:1;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px}
+.cm-h{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.cm-del{margin-left:auto;color:var(--text3)}.cm-del:hover{color:var(--red)}
+.cm-in{display:flex;gap:8px;margin-top:10px}
+
+/* editor */
+.rte{border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.rte-bar{display:flex;gap:2px;padding:5px;border-bottom:1px solid var(--border);background:var(--bg)}
+.rte-bar button{background:none;border:none;color:var(--text);min-width:30px;height:28px;border-radius:5px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.rte-bar button:hover{background:var(--accent-soft)}
+.rte-area{min-height:150px;max-height:300px;overflow:auto;padding:10px 12px;outline:none;font-size:14px;line-height:1.6}
+.rte-area:focus{box-shadow:inset 0 0 0 2px var(--accent-soft)}
+
+/* password meter */
+.meter{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;transition:width .25s,background .25s}
+.pwl{list-style:none;font-size:12px;color:var(--red);margin-top:6px;line-height:1.7}
+.ok-t{font-size:12px;color:var(--green);margin-top:6px}
+.temp-pw{font-size:20px;font-weight:700;letter-spacing:1px;text-align:center;padding:14px;background:var(--bg);border-radius:var(--r);user-select:all;margin-bottom:10px;word-break:break-all}
+
+/* chat */
+.chat{padding:0;overflow:hidden}
+.chat-list{height:calc(100vh - 290px);min-height:320px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cmsg{display:flex;gap:10px;max-width:78%;align-items:flex-start}
+.cmsg.mine{align-self:flex-end;flex-direction:row-reverse}
+.cbub{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px}
+.cmsg.mine .cbub{background:var(--accent-soft);border-color:transparent}
+.cname{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:1px}
+.ctext{font-size:14px;word-break:break-word}
+.ctime{font-size:11px;color:var(--text3);margin-top:3px;display:flex;gap:8px;align-items:center}
+.ctime a{color:var(--text3)}.ctime a:hover{color:var(--red)}
+.cday{align-self:center;font-size:11px;color:var(--text3);background:var(--bg);padding:2px 12px;border-radius:12px}
+.typing{padding:0 18px 6px;font-size:12px;color:var(--text3);font-style:italic}
+.chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);align-items:center;background:var(--surface)}
+.emoji-wrap{position:relative}
+.emoji-box{position:absolute;bottom:42px;left:0;background:var(--panel);border:1px solid var(--border2);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.emoji-box button{background:none;border:none;font-size:20px;padding:4px;border-radius:6px}
+.emoji-box button:hover{background:var(--accent-soft)}
+
+/* settings, data */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.av-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ch-card{border-left:3px solid var(--green)}
+.ch-card.del{border-left-color:var(--red)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.diff div{border-radius:6px;padding:8px 10px;font-size:12px;max-height:90px;overflow:auto;color:var(--text2)}
+.diff .o{background:rgba(229,72,77,.08)}.diff .n{background:rgba(18,163,127,.08)}
+.dl-row{display:flex;gap:10px;flex-wrap:wrap}
+.use-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.use-bar i{display:block;height:100%;background:var(--accent)}
+
+#toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--border2);border-radius:10px;padding:11px 18px;font-size:13px;font-weight:500;z-index:9000;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:90vw}
+#toast.show{opacity:1;transform:none}
+#toast.success{border-color:var(--green);color:var(--green)}
+#toast.error{border-color:var(--red);color:var(--red)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+@media(max-width:900px){
+ .stats{grid-template-columns:1fr 1fr}
+ .two,.set-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+ .only-m{display:inline-flex}
+ .hide-m,.me-txt{display:none}
+ .layout{padding:16px 12px}
+ .sidebar{position:fixed;top:56px;bottom:0;left:0;width:250px;background:var(--surface);border-right:1px solid var(--border);padding:16px 12px;transform:translateX(-100%);transition:transform .2s;z-index:70;overflow-y:auto}
+ .sidebar.open{transform:none}
+ .sb-overlay.show{display:block;position:fixed;inset:56px 0 0 0;background:rgba(0,0,0,.4);z-index:60}
+ .grid2{grid-template-columns:1fr}
+ .modal-box{padding:22px 18px}
+ .cmsg{max-width:92%}
+ .diff{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modalHost"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ===================== i18n ===================== */
+const LANGS=['uz','ru','en'];
+const D={
+cancel:["Bekor","Отмена","Cancel"],reg_link:["Hisob yaratish","Создать аккаунт","Create account"],reg_title:["Yangi hisob yaratish","Создание аккаунта","Create a new account"],
+reg_have:["Hisobingiz bormi? Kirish","Уже есть аккаунт? Войти","Have an account? Sign in"],reg_btn:["Ro'yxatdan o'tish","Зарегистрироваться","Sign up"],
+reg_done:["Hisob yaratildi. Endi kirishingiz mumkin","Аккаунт создан. Теперь можно войти","Account created. You can sign in now"],
+reg_wait:["Hisobingiz administrator tasdig'ini kutmoqda","Ваш аккаунт ожидает подтверждения администратора","Your account is awaiting administrator approval"],
+reg_wait_ok:["Hisob yaratildi. Administrator tasdiqlagach kira olasiz","Аккаунт создан. Вы сможете войти после одобрения администратором","Account created. You can sign in once an administrator approves it"],
+reg_closed:["Ro'yxatdan o'tish yopilgan","Регистрация закрыта","Registration is closed"],reg_mode:["Ro'yxatdan o'tish","Регистрация","Registration"],
+reg_open:["Ochiq","Открыта","Open"],reg_approval:["Admin tasdig'i bilan","С одобрением админа","With admin approval"],reg_off:["Yopiq","Закрыта","Closed"],
+pending_s:["Tasdiq kutmoqda","Ожидает","Pending"],approve_user:["Tasdiqlash","Одобрить","Approve"],
+n_newuser:["Yangi foydalanuvchi tasdiq kutmoqda: @{0}","Новый пользователь ожидает одобрения: @{0}","New user awaiting approval: @{0}"],
+a_register:["Ro'yxatdan o'tdi","Регистрация","Registered"],reg_mode_saved:["Sozlama saqlandi","Настройка сохранена","Setting saved"],
+no_storage:["Bu muhitda brauzer xotirasi ishlamayapti: hisoblar saqlanmaydi. Faylni .html ko'rinishida brauzerda oching.","В этой среде хранилище браузера недоступно: аккаунты не сохранятся. Откройте файл .html в браузере.","Browser storage is unavailable here: accounts will not be saved. Open the .html file in a regular browser."],delete_btn:["O'chirish","Удалить","Delete"],save:["Saqlash","Сохранить","Save"],yes:["Ha","Да","Yes"],confirm:["Tasdiqlang","Подтвердите","Confirm"],
+send:["Yuborish","Отправить","Send"],clear:["Tozalash","Очистить","Clear"],add:["Qo'shish","Добавить","Add"],
+app_sub:["Boshqaruv tizimi","Система управления","Management system"],
+username:["Foydalanuvchi nomi","Имя пользователя","Username"],password:["Parol","Пароль","Password"],
+remember:["Meni eslab qol","Запомнить меня","Remember me"],signin:["Kirish","Войти","Sign in"],logout:["Chiqish","Выйти","Log out"],
+logout_q:["Tizimdan chiqmoqchimisiz?","Выйти из системы?","Log out?"],
+forgot:["Parolni unutdingizmi?","Забыли пароль?","Forgot password?"],
+demo:["Demo hisoblar","Демо-аккаунты","Demo accounts"],
+bad_login:["Login yoki parol noto'g'ri","Неверный логин или пароль","Wrong username or password"],
+locked:["Juda ko'p urinish. {0} soniyadan keyin urinib ko'ring","Слишком много попыток. Повторите через {0} сек.","Too many attempts. Try again in {0}s"],
+blocked:["Hisobingiz bloklangan","Ваш аккаунт заблокирован","Your account is blocked"],
+timeout:["Faolsizlik tufayli sessiya tugadi","Сессия завершена из-за неактивности","Session ended due to inactivity"],
+acc_gone:["Hisobingiz o'chirilgan yoki bloklangan","Ваш аккаунт удалён или заблокирован","Your account was removed or blocked"],
+forgot_d:["Loginingizni kiriting. So'rov administratorga yuboriladi, u sizga vaqtinchalik parol beradi.","Введите логин. Запрос уйдёт администратору, он выдаст временный пароль.","Enter your username. The request goes to the administrator, who will give you a temporary password."],
+send_req:["So'rov yuborish","Отправить запрос","Send request"],
+forgot_ok:["Agar bunday login mavjud bo'lsa, so'rov administratorga yuborildi.","Если такой логин существует, запрос отправлен администратору.","If this username exists, the request was sent to the administrator."],
+role_Admin:["Admin","Админ","Admin"],role_Editor:["Editor","Редактор","Editor"],role_User:["Foydalanuvchi","Пользователь","User"],
+g_main:["Asosiy","Главное","Main"],g_social:["Ijtimoiy","Общение","Social"],g_manage:["Boshqaruv","Управление","Manage"],g_profile:["Profil","Профиль","Profile"],
+n_dash:["Dashboard","Дашборд","Dashboard"],n_posts:["Postlar","Посты","Posts"],n_saved:["Saqlanganlar","Сохранённые","Saved"],n_chat:["Guruh chat","Групповой чат","Group chat"],
+n_users:["Foydalanuvchilar","Пользователи","Users"],n_logs:["Faoliyat logi","Журнал действий","Activity log"],n_changes:["O'zgarishlar","Изменения","Changes"],n_data:["Ma'lumotlar","Данные","Data"],n_set:["Sozlamalar","Настройки","Settings"],
+dash_sub:["Umumiy ko'rinish","Общий обзор","Overview"],
+s_posts:["Jami postlar","Всего постов","Total posts"],s_pub:["Chop etilgan","Опубликовано","Published"],s_pending:["Tasdiq kutmoqda","Ожидают проверки","Awaiting approval"],
+s_users:["Foydalanuvchilar","Пользователи","Users"],s_today:["Bugungi postlar","Постов сегодня","Posts today"],s_comments:["Izohlar","Комментарии","Comments"],s_likes:["Layklar","Лайки","Likes"],s_views:["Ko'rishlar","Просмотры","Views"],
+ch_posts7:["Oxirgi 7 kun: postlar","Последние 7 дней: посты","Last 7 days: posts"],ch_act7:["Oxirgi 7 kun: faoliyat","Последние 7 дней: активность","Last 7 days: activity"],
+ch_actions:["Amallar bo'yicha","По типам действий","By action type"],top_posts:["Eng faol postlar","Самые активные посты","Most active posts"],
+pend_appr:["Tasdiqlash kutayotgan postlar","Посты на проверке","Posts awaiting approval"],no_pending:["Tasdiq kutayotgan post yo'q","Нет постов на проверке","Nothing to approve"],
+recent_logins:["So'nggi kirishlar","Последние входы","Recent logins"],
+posts:["Postlar","Посты","Posts"],posts_sub:["Barcha yozuvlar","Все записи","All entries"],new_post:["Yangi post","Новый пост","New post"],
+search_ph:["Sarlavha, matn, muallif yoki teg bo'yicha qidirish","Поиск по заголовку, тексту, автору или тегу","Search by title, text, author or tag"],
+all_cats:["Barcha kategoriyalar","Все категории","All categories"],sort_new:["Avval yangilari","Сначала новые","Newest first"],sort_old:["Avval eskilari","Сначала старые","Oldest first"],
+sort_pop:["Ko'p ko'rilgan","Популярные","Most viewed"],sort_liked:["Ko'p yoqtirilgan","Больше лайков","Most liked"],all_status:["Barcha holatlar","Все статусы","All statuses"],
+st_published:["Chop etilgan","Опубликован","Published"],st_pending:["Tasdiq kutmoqda","На проверке","Pending"],st_rejected:["Rad etilgan","Отклонён","Rejected"],
+no_posts:["Post topilmadi","Посты не найдены","No posts found"],pinned:["Mahkamlangan","Закреплён","Pinned"],edit_post:["Postni tahrirlash","Редактировать пост","Edit post"],
+post_title:["Sarlavha","Заголовок","Title"],post_content:["Matn","Текст","Content"],post_cat:["Kategoriya","Категория","Category"],post_tags:["Teglar (vergul bilan)","Теги (через запятую)","Tags (comma separated)"],
+post_img:["Rasm (ixtiyoriy)","Изображение (необязательно)","Image (optional)"],pick_img:["Rasm tanlash","Выбрать изображение","Choose image"],rm_img:["Rasmni olib tashlash","Убрать изображение","Remove image"],
+need_approval:["Postingiz administrator tasdiqlagandan so'ng chop etiladi.","Ваш пост будет опубликован после одобрения администратором.","Your post will be published after the administrator approves it."],
+fill_req:["Sarlavha va matnni to'ldiring","Заполните заголовок и текст","Fill in title and content"],
+post_saved:["Post saqlandi","Пост сохранён","Post saved"],post_sent:["Post tasdiqlashga yuborildi","Пост отправлен на проверку","Post sent for approval"],post_deleted:["Post o'chirildi","Пост удалён","Post deleted"],
+approve:["Tasdiqlash","Одобрить","Approve"],reject:["Rad etish","Отклонить","Reject"],reject_reason:["Rad etish sababi","Причина отказа","Reason for rejection"],
+rejected_why:["Rad etish sababi: {0}","Причина отказа: {0}","Rejection reason: {0}"],post_approved:["Post tasdiqlandi","Пост одобрен","Post approved"],post_rejected:["Post rad etildi","Пост отклонён","Post rejected"],
+pin:["Mahkamlash","Закрепить","Pin"],unpin:["Mahkamdan olish","Открепить","Unpin"],
+comments:["Izohlar","Комментарии","Comments"],no_comments:["Hozircha izoh yo'q","Пока нет комментариев","No comments yet"],write_comment:["Izoh yozing...","Напишите комментарий...","Write a comment..."],
+tag_filter:["Teg: #{0}","Тег: #{0}","Tag: #{0}"],found:["{0} ta natija","Найдено: {0}","{0} results"],del_post_q:["Postni o'chirmoqchimisiz?","Удалить пост?","Delete this post?"],
+c_general:["Umumiy","Общее","General"],c_news:["Yangiliklar","Новости","News"],c_security:["Xavfsizlik","Безопасность","Security"],c_tech:["Texnologiya","Технологии","Technology"],c_events:["Tadbirlar","События","Events"],
+saved_t:["Saqlangan postlar","Сохранённые посты","Saved posts"],saved_sub:["Siz belgilagan postlar","Посты, которые вы отметили","Posts you bookmarked"],no_saved:["Saqlangan post yo'q","Нет сохранённых постов","No saved posts"],
+users_t:["Foydalanuvchilar","Пользователи","Users"],users_sub:["Hisoblar va huquqlar","Аккаунты и права","Accounts and permissions"],add_user:["Foydalanuvchi qo'shish","Добавить пользователя","Add user"],
+u_login:["Login","Логин","Login"],u_name:["Ism familiya","Имя и фамилия","Full name"],u_role:["Rol","Роль","Role"],u_email:["Email","Email","Email"],u_status:["Holat","Статус","Status"],u_last:["So'nggi kirish","Последний вход","Last login"],
+active:["Faol","Активен","Active"],blocked_s:["Bloklangan","Заблокирован","Blocked"],block:["Bloklash","Заблокировать","Block"],unblock:["Blokdan chiqarish","Разблокировать","Unblock"],
+change_pw:["Parolni o'zgartirish","Сменить пароль","Change password"],del_user_q:["@{0} o'chirilsinmi?","Удалить @{0}?","Delete @{0}?"],
+login_taken:["Bu login band","Этот логин занят","Username is taken"],login_bad:["Login 3-20 belgi: harf, raqam, _ . -","Логин 3-20 символов: буквы, цифры, _ . -","Username 3-20 chars: letters, digits, _ . -"],
+must_change:["Birinchi kirishda parolni almashtirish talab qilinsin","Потребовать смену пароля при первом входе","Require password change on first login"],
+user_added:["Foydalanuvchi qo'shildi","Пользователь добавлен","User added"],user_deleted:["Foydalanuvchi o'chirildi","Пользователь удалён","User deleted"],role_changed:["Rol o'zgartirildi","Роль изменена","Role changed"],
+user_blocked:["Foydalanuvchi bloklandi","Пользователь заблокирован","User blocked"],user_unblocked:["Blokdan chiqarildi","Пользователь разблокирован","User unblocked"],
+reset_req:["Parol tiklash so'rovlari","Запросы на сброс пароля","Password reset requests"],give_temp:["Vaqtinchalik parol berish","Выдать временный пароль","Issue temporary password"],
+temp_pw_t:["Vaqtinchalik parol","Временный пароль","Temporary password"],temp_pw_d:["Parolni foydalanuvchiga yetkazing. U faqat bir marta ko'rsatiladi, kirgandan so'ng foydalanuvchi uni almashtiradi.","Передайте пароль пользователю. Он показывается один раз, после входа пользователь его сменит.","Pass this password to the user. It is shown only once; the user will change it after signing in."],
+copy:["Nusxalash","Копировать","Copy"],copied:["Nusxalandi","Скопировано","Copied"],never:["Hali kirmagan","Не входил","Never"],search_users:["Foydalanuvchini qidirish","Поиск пользователя","Search users"],
+pw_new:["Yangi parol","Новый пароль","New password"],pw_rep:["Parolni takrorlang","Повторите пароль","Repeat password"],pw_cur:["Joriy parol","Текущий пароль","Current password"],
+pw_8:["Kamida 8 ta belgi","Минимум 8 символов","At least 8 characters"],pw_up:["Kamida 1 ta katta harf (A-Z)","Минимум 1 заглавная буква (A-Z)","At least 1 uppercase letter (A-Z)"],
+pw_low:["Kamida 1 ta kichik harf (a-z)","Минимум 1 строчная буква (a-z)","At least 1 lowercase letter (a-z)"],pw_num:["Kamida 1 ta raqam (0-9)","Минимум 1 цифра (0-9)","At least 1 digit (0-9)"],
+pw_sym:["Kamida 1 ta maxsus belgi (!@#$...)","Минимум 1 спецсимвол (!@#$...)","At least 1 special character (!@#$...)"],pw_strong:["Parol kuchli","Надёжный пароль","Strong password"],
+pw_mismatch:["Parollar mos emas","Пароли не совпадают","Passwords do not match"],pw_wrong_cur:["Joriy parol noto'g'ri","Текущий пароль неверный","Current password is wrong"],
+pw_saved:["Parol yangilandi","Пароль обновлён","Password updated"],pw_forced:["Davom etish uchun yangi parol o'rnating","Установите новый пароль, чтобы продолжить","Set a new password to continue"],
+logs_t:["Faoliyat logi","Журнал действий","Activity log"],logs_sub:["Foydalanuvchilar harakatlari","Действия пользователей","User actions"],all_users:["Barcha foydalanuvchilar","Все пользователи","All users"],
+all_actions:["Barcha amallar","Все действия","All actions"],records:["{0} ta yozuv","Записей: {0}","{0} records"],clear_logs_q:["Barcha loglar o'chirilsinmi?","Удалить все записи журнала?","Clear all logs?"],
+cleared:["Tozalandi","Очищено","Cleared"],export_csv:["CSV yuklab olish","Скачать CSV","Download CSV"],time:["Vaqt","Время","Time"],user:["Foydalanuvchi","Пользователь","User"],
+action:["Amal","Действие","Action"],detail:["Tafsilot","Детали","Details"],no_logs:["Log yo'q","Журнал пуст","No logs"],
+a_login:["Kirish","Вход","Login"],a_login_fail:["Kirish urinishi (xato)","Неудачная попытка входа","Failed login"],a_logout:["Chiqish","Выход","Logout"],
+a_post_add:["Post qo'shildi","Пост добавлен","Post added"],a_post_edit:["Post tahrirlandi","Пост изменён","Post edited"],a_post_del:["Post o'chirildi","Пост удалён","Post deleted"],
+a_post_approve:["Post tasdiqlandi","Пост одобрен","Post approved"],a_post_reject:["Post rad etildi","Пост отклонён","Post rejected"],
+a_user_add:["Foydalanuvchi qo'shildi","Пользователь добавлен","User added"],a_user_del:["Foydalanuvchi o'chirildi","Пользователь удалён","User deleted"],
+a_pw_change:["Parol o'zgartirildi","Пароль изменён","Password changed"],a_profile:["Profil yangilandi","Профиль обновлён","Profile updated"],a_comment:["Izoh qoldirildi","Комментарий","Comment"],
+a_role:["Rol o'zgartirildi","Роль изменена","Role changed"],a_block:["Bloklash/ochish","Блокировка","Block/unblock"],a_import:["Ma'lumot import qilindi","Импорт данных","Data imported"],
+a_export:["Ma'lumot eksport qilindi","Экспорт данных","Data exported"],a_reset_req:["Parol tiklash so'rovi","Запрос сброса пароля","Password reset request"],a_restore:["Qayta tiklandi","Восстановлено","Restored"],
+ch_t:["O'zgarishlar tarixi","История изменений","Change history"],ch_sub:["Tahrirlangan va o'chirilgan postlar","Изменённые и удалённые посты","Edited and deleted posts"],
+edited:["Tahrirlandi","Изменён","Edited"],deleted:["O'chirildi","Удалён","Deleted"],old_v:["Eski","Было","Old"],new_v:["Yangi","Стало","New"],title_chg:["Sarlavha o'zgardi","Заголовок изменён","Title changed"],
+text_chg:["Matn o'zgardi","Текст изменён","Text changed"],only_img:["Faqat rasm yoki teglar o'zgardi","Изменены только изображение или теги","Only image or tags changed"],
+restore:["Tiklash","Восстановить","Restore"],revert:["Eskisini qaytarish","Вернуть прежнюю версию","Revert to old"],restored:["Tiklangan","Восстановлено","Restored"],
+post_restored:["Post tiklandi","Пост восстановлен","Post restored"],post_gone:["Post topilmadi","Пост не найден","Post not found"],orig_author:["Asl muallif","Автор","Original author"],
+no_changes:["O'zgarish yo'q","Изменений нет","No changes"],clear_changes_q:["Butun tarix o'chirilsinmi?","Удалить всю историю?","Clear all history?"],
+data_t:["Ma'lumotlar","Данные","Data"],data_sub:["Zaxira nusxa, import va eksport","Резервное копирование, импорт и экспорт","Backup, import and export"],
+backup:["Zaxira nusxa","Резервная копия","Backup"],backup_d:["Barcha ma'lumotlarni JSON faylga saqlang yoki avvalgi nusxani qaytaring.","Сохраните все данные в JSON-файл или восстановите из копии.","Save all data to a JSON file or restore from a previous copy."],
+exp_json:["JSON yuklab olish","Скачать JSON","Download JSON"],imp_json:["JSON dan tiklash","Восстановить из JSON","Restore from JSON"],
+imp_q:["Joriy barcha ma'lumotlar almashtiriladi. Davom etasizmi?","Все текущие данные будут заменены. Продолжить?","All current data will be replaced. Continue?"],
+imp_ok:["Ma'lumotlar tiklandi. Qayta kiring","Данные восстановлены. Войдите снова","Data restored. Please sign in again"],imp_bad:["Fayl noto'g'ri yoki buzilgan","Файл неверный или повреждён","Invalid or corrupted file"],
+csv_posts:["Postlar (CSV)","Посты (CSV)","Posts (CSV)"],csv_users:["Foydalanuvchilar (CSV)","Пользователи (CSV)","Users (CSV)"],storage:["Xotira","Хранилище","Storage"],
+warn_backup:["Zaxira faylda parol xeshlari bor, uni xavfsiz joyda saqlang.","В резервной копии есть хеши паролей, храните её в безопасном месте.","The backup contains password hashes, keep it somewhere safe."],
+export_t:["Eksport","Экспорт","Export"],
+chat_t:["Guruh chat","Групповой чат","Group chat"],chat_sub:["Barcha foydalanuvchilar bilan muloqot","Общение со всеми пользователями","Talk with all users"],chat_ph:["Xabar yozing...","Напишите сообщение...","Type a message..."],
+no_chat:["Hali xabar yo'q. Birinchi bo'lib yozing","Сообщений пока нет. Напишите первым","No messages yet. Be the first"],you:["Siz","Вы","You"],typing:["{0} yozmoqda...","{0} печатает...","{0} is typing..."],today:["Bugun","Сегодня","Today"],
+notifs:["Bildirishnomalar","Уведомления","Notifications"],no_notifs:["Bildirishnoma yo'q","Нет уведомлений","No notifications"],mark_all:["Hammasini o'qilgan deb belgilash","Отметить все прочитанными","Mark all as read"],
+n_comment:["{0} postingizga izoh qoldirdi: {1}","{0} прокомментировал(а) ваш пост: {1}","{0} commented on your post: {1}"],n_approved:["Postingiz tasdiqlandi: {0}","Ваш пост одобрен: {0}","Your post was approved: {0}"],
+n_rejected:["Postingiz rad etildi: {0}","Ваш пост отклонён: {0}","Your post was rejected: {0}"],n_pending:["Yangi post tasdiq kutmoqda: {0}","Новый пост на проверке: {0}","New post awaiting approval: {0}"],
+n_reset:["{0} parol tiklashni so'radi","{0} запросил(а) сброс пароля","{0} requested a password reset"],
+set_t:["Sozlamalar","Настройки","Settings"],set_sub:["Profil va ko'rinish","Профиль и внешний вид","Profile and appearance"],profile:["Profil","Профиль","Profile"],
+upload:["Rasm yuklash","Загрузить фото","Upload photo"],remove:["Olib tashlash","Убрать","Remove"],lang:["Til","Язык","Language"],theme:["Mavzu","Тема","Theme"],
+th_light:["Yorug'","Светлая","Light"],th_dark:["Qorong'i","Тёмная","Dark"],my_stats:["Mening statistikam","Моя статистика","My stats"],prof_saved:["Profil saqlandi","Профиль сохранён","Profile saved"],
+session_info:["Sessiya 30 daqiqa faolsizlikdan so'ng avtomatik tugaydi.","Сессия автоматически завершается после 30 минут неактивности.","The session ends automatically after 30 minutes of inactivity."],
+security:["Xavfsizlik","Безопасность","Security"],appearance:["Ko'rinish","Внешний вид","Appearance"],
+quota:["Xotira to'ldi. Rasmlarni kamaytiring yoki zaxira oling.","Хранилище заполнено. Уменьшите изображения или сделайте резервную копию.","Storage is full. Use fewer images or make a backup."],
+link_url:["Havola manzili (https://...)","Адрес ссылки (https://...)","Link URL (https://...)"],no_perm:["Ruxsat yo'q","Нет доступа","Not allowed"],
+prev:["Oldingi","Назад","Previous"],next:["Keyingi","Далее","Next"],theme_t:["Mavzuni almashtirish","Сменить тему","Toggle theme"],
+posts_n:["{0} ta post","Постов: {0}","{0} posts"],likes_rec:["Olingan layklar","Получено лайков","Likes received"],my_posts:["Mening postlarim","Мои посты","My posts"],my_comments:["Mening izohlarim","Мои комментарии","My comments"]
+};
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('np_prefs')||'{}')||{};}catch(e){}
+prefs.lang=LANGS.includes(prefs.lang)?prefs.lang:'uz';
+prefs.theme=prefs.theme||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');
+const li=()=>LANGS.indexOf(prefs.lang);
+function t(k,...a){const e=D[k];let s=e?(e[li()]||e[0]):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v);});return s;}
+function savePrefs(){try{localStorage.setItem('np_prefs',JSON.stringify(prefs));}catch(e){}}
+function applyPrefs(){document.documentElement.setAttribute('data-theme',prefs.theme);document.documentElement.lang=prefs.lang;}
+const loc=()=>({uz:'uz-UZ',ru:'ru-RU',en:'en-GB'}[prefs.lang]);
+
+/* ===================== icons ===================== */
+const IC={
+dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+posts:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.4 3.5 5.2"/>',
+log:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+changes:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
+set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+mark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+pin:'<path d="M12 17v5M9 3h6l-1 7 4 4H6l4-4z"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ul:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L21 2M17 6l3 3M14 9l2 2"/>',
+db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+};
+const ico=(n,s=16,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+/* ===================== helpers ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const fmtDate=ts=>new Date(ts).toLocaleDateString(loc());
+const fmtTime=ts=>new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+const fmtDT=ts=>fmtDate(ts)+' '+fmtTime(ts);
+const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function rb(n){try{return crypto.getRandomValues(new Uint32Array(1))[0]%n;}catch(e){return Math.floor(Math.random()*n);}}
+function rnd(){let s='';for(let i=0;i<16;i++)s+=rb(16).toString(16);return s;}
+function toast(msg,type='success'){const el=$('toast');el.textContent=msg;el.className='show '+type;clearTimeout(el._t);el._t=setTimeout(()=>{el.className='';},3200);}
+function head(title,sub,right){return `<div class="ph"><div><h1>${title}</h1><p>${sub||''}</p></div><div class="ph-r">${right||''}</div></div>`;}
+function langSel(){return `<select class="in lang" onchange="setLang(this.value)">${LANGS.map(l=>`<option value="${l}"${prefs.lang===l?' selected':''}>${l.toUpperCase()}</option>`).join('')}</select>`;}
+function themeBtn(){return `<button class="icon-btn" id="themeBtn" title="${t('theme_t')}" onclick="toggleTheme()">${ico(prefs.theme==='dark'?'sun':'moon',18)}</button>`;}
+function toggleTheme(){prefs.theme=prefs.theme==='dark'?'light':'dark';savePrefs();applyPrefs();const b=$('themeBtn');if(b)b.innerHTML=ico(prefs.theme==='dark'?'sun':'moon',18);}
+function setLang(v){prefs.lang=v;savePrefs();applyPrefs();if(me){renderApp();go(cur);}else renderLogin();}
+function pager(page,pages,fn){if(pages<=1)return '';return `<div class="pager"><button class="btn ghost sm" ${page<=1?'disabled':''} onclick="${fn}(-1)">‹ ${t('prev')}</button><span>${page} / ${pages}</span><button class="btn ghost sm" ${page>=pages?'disabled':''} onclick="${fn}(1)">${t('next')} ›</button></div>`;}
+const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+function dl(name,text,mime){const b=new Blob([text],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
+
+function avatar(u,size=32){
+  const nm=u.name||u.username||'?';
+  const ini=nm.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const hue=[...(u.username||nm)].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+  if(u.avatar)return `<img class="av" src="${u.avatar}" style="width:${size}px;height:${size}px" alt="">`;
+  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px;background:hsl(${hue} 42% 44%)">${esc(ini)}</span>`;
+}
+
+/* ---------- sanitize / text ---------- */
+const OKTAG={B:1,STRONG:1,I:1,EM:1,U:1,A:1,UL:1,OL:1,LI:1,BR:1,P:1,H3:1,BLOCKQUOTE:1,DIV:1};
+function sanitize(html){
+  const doc=new DOMParser().parseFromString('<body>'+(html||'')+'</body>','text/html');
+  const unwrap=n=>{while(n.firstChild)n.parentNode.insertBefore(n.firstChild,n);n.remove();};
+  (function walk(node){
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType===3)return;
+      if(ch.nodeType!==1){ch.remove();return;}
+      if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','NOSCRIPT','TEMPLATE','SVG','MATH','FORM','INPUT','LINK','META'].includes(ch.tagName.toUpperCase())){ch.remove();return;}
+      walk(ch);
+      if(!OKTAG[ch.tagName]){unwrap(ch);return;}
+      [...ch.attributes].forEach(a=>{
+        if(ch.tagName==='A'&&a.name==='href'&&/^(https?:\/\/|mailto:)/i.test(a.value.trim()))return;
+        ch.removeAttribute(a.name);
+      });
+      if(ch.tagName==='A'){if(ch.getAttribute('href')){ch.setAttribute('target','_blank');ch.setAttribute('rel','noopener noreferrer');}else unwrap(ch);}
+    });
+  })(doc.body);
+  return doc.body.innerHTML;
+}
+function plain(html){
+  const h=String(html||'').replace(/<\/(p|div|li|h3|blockquote)>|<br\s*\/?>/gi,' $&');
+  const d=new DOMParser().parseFromString('<body>'+h+'</body>','text/html');
+  return (d.body.textContent||'').replace(/\s+/g,' ').trim();
+}
+const textToHtml=s=>'<p>'+esc(s||'').replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')+'</p>';
+const okImg=s=>typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s)?s:null;
+
+function compressImg(file,max,q){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>{const im=new Image();im.onload=()=>{
+      const k=Math.min(1,max/Math.max(im.width,im.height));const w=Math.round(im.width*k),h=Math.round(im.height*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      res(c.toDataURL('image/jpeg',q));};im.onerror=rej;im.src=e.target.result;};
+    r.onerror=rej;r.readAsDataURL(file);
+  });
+}
+
+/* ===================== crypto ===================== */
+async function hashPw(pw,salt){
+  const data=salt+':'+pw;
+  try{
+    if(window.crypto&&crypto.subtle){
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<data.length;i++){const c=data.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 'f'+(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+}
+function checkPassword(pw){
+  const e=[];
+  if(pw.length<8)e.push(t('pw_8'));
+  if(!/[A-Z]/.test(pw))e.push(t('pw_up'));
+  if(!/[a-z]/.test(pw))e.push(t('pw_low'));
+  if(!/[0-9]/.test(pw))e.push(t('pw_num'));
+  if(!/[^A-Za-z0-9]/.test(pw))e.push(t('pw_sym'));
+  return e;
+}
+function pwLive(v,box){
+  const b=$(box);if(!b)return;if(!v){b.innerHTML='';return;}
+  const e=checkPassword(v),sc=5-e.length;
+  const col=['#e5484d','#e5484d','#c97f00','#c97f00','#6ab04c','#12a37f'][sc];
+  b.innerHTML=`<div class="meter"><i style="width:${sc*20}%;background:${col}"></i></div>`+(e.length?`<ul class="pwl">${e.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="ok-t">${t('pw_strong')}</div>`);
+}
+function genTemp(){
+  const U='ABCDEFGHJKLMNPQRSTUVWXYZ',L='abcdefghijkmnopqrstuvwxyz',N='23456789',Y='!@#$%&*?';
+  const pk=s=>s[rb(s.length)];
+  const a=[pk(U),pk(U),pk(L),pk(L),pk(L),pk(L),pk(N),pk(N),pk(N),pk(Y)];
+  for(let i=a.length-1;i>0;i--){const j=rb(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  return a.join('');
+}
+
+/* ===================== state / storage ===================== */
+const KEY='nexuspanel_v3',OLDKEY='nexuspanel_v2',SESS='np_session';
+const CATS=['general','news','security','tech','events'];
+const DEMO={admin:'Admin@123',editor:'Editor@123',user1:'User@1234'};
+let storageOK=(()=>{try{localStorage.setItem('np_probe','1');const r=localStorage.getItem('np_probe')==='1';localStorage.removeItem('np_probe');return r;}catch(e){return false;}})();
+let S=null,me=null,meId=null,cur='posts',lastAct=Date.now(),openPostId=null;
+function readLS(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.users)){const prev=S;S=o;try{normalize();}finally{S=prev;}}return o;}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast(t('quota'),'error');return false;}}
+function tx(fn){const f=readLS();if(f&&f.users)S=f;const r=fn();if(meId){const u=S.users.find(x=>x.id===meId);if(u)me=u;}save();return r;}
+const nextId=k=>++S.seq[k];
+
+async function mkUser(id,username,name,pw,role,email,demo){const salt=rnd();return{id,username,name,email,role,salt,pass:await hashPw(pw,salt),status:'active',avatar:null,mustChange:false,demo:!!demo,lastLogin:0,created:now()};}
+async function seed(){
+  const users=[await mkUser(1,'admin','Admin User','Admin@123','Admin','admin@nexus.uz',1),await mkUser(2,'editor','Sarvar Karimov','Editor@123','Editor','sarvar@nexus.uz',1),await mkUser(3,'user1','Dilnoza Yusupova','User@1234','User','dilnoza@nexus.uz',1)];
+  const posts=[
+    {id:1,title:"Tizim ishga tushdi",content:"<p>NexusPanel muvaffaqiyatli o'rnatildi va ishga tushirildi. Barcha funksiyalar to'liq ishlaydi.</p>",author:'admin',authorName:'Admin User',ts:new Date('2026-03-25T10:00:00').getTime(),image:null,category:'news',tags:['yangilik'],status:'published',pinned:true,views:0,likes:[]},
+    {id:2,title:"Xavfsizlik yangilanishi",content:"<p>Parol himoya tizimi kuchaytirildi. Barcha foydalanuvchilarga parolini yangilash tavsiya etiladi.</p>",author:'editor',authorName:'Sarvar Karimov',ts:new Date('2026-03-26T10:00:00').getTime(),image:null,category:'security',tags:['xavfsizlik','parol'],status:'published',pinned:false,views:0,likes:[]}
+  ];
+  return{ver:3,users,posts,comments:[],chats:[],logs:[],changes:[],notifs:[],bookmarks:{},resets:[],attempts:{},chatRead:{},seq:{post:2,user:3}};
+}
+async function migrate(old){
+  const users=[];
+  for(const u of old.users||[]){const salt=rnd();users.push({id:u.id,username:u.username,name:u.name,email:u.email||'',role:u.role,salt,pass:await hashPw(u.password||rnd(),salt),status:'active',avatar:null,mustChange:false,demo:false,lastLogin:0,created:now()});}
+  const byName=n=>(users.find(u=>u.name===n)||{}).username||'admin';
+  const posts=(old.posts||[]).map(p=>({id:p.id,title:p.title,content:textToHtml(p.content),author:byName(p.author),authorName:p.author,ts:p.date?new Date(p.date).getTime():now(),image:okImg(p.image),category:'general',tags:[],status:'published',pinned:false,views:0,likes:[]}));
+  const comments=(old.comments||[]).map(c=>({id:c.id,postId:c.postId,username:c.username,name:c.name,text:c.text,ts:now()}));
+  const chats=(old.chats||[]).map(c=>({id:c.id,username:c.username,name:c.name,text:c.text,ts:now()}));
+  const logs=(old.logs||[]).map(l=>({id:l.id,user:l.user,username:l.username,role:l.role,action:l.action==='chat'?'comment':l.action,detail:l.detail||'',ts:l.ts||l.id}));
+  const changes=(old.changes||[]).map(c=>{const d=c.data||{};if(c.type==='edit'){d.oldContent=textToHtml(d.oldContent);d.newContent=textToHtml(d.newContent);}return{id:c.id,type:c.type,by:c.by,byUsername:c.byUsername,byRole:c.byRole,data:c.type==='delete'?{postTitle:d.postTitle,post:{id:d.postId,title:d.postTitle,content:textToHtml(d.content),author:byName(d.originalAuthor),authorName:d.originalAuthor,ts:now(),image:null,category:'general',tags:[],status:'published',pinned:false,views:0,likes:[]},comments:[]}:d,ts:c.id};});
+  return{ver:3,users,posts,comments,chats,logs,changes,notifs:[],bookmarks:{},resets:[],attempts:{},chatRead:{},seq:{post:Math.max(0,...posts.map(p=>p.id)),user:Math.max(0,...users.map(u=>u.id))}};
+}
+function normalize(){
+  ['users','posts','comments','chats','logs','changes','notifs','resets'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
+  ['bookmarks','attempts','chatRead'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
+  if(!S.seq)S.seq={};
+  if(!S.settings||typeof S.settings!=='object')S.settings={};
+  if(!['open','approval','closed'].includes(S.settings.regMode))S.settings.regMode='open';
+  S.seq.post=Math.max(S.seq.post||0,...S.posts.map(p=>p.id),0);
+  S.seq.user=Math.max(S.seq.user||0,...S.users.map(u=>u.id),0);
+  S.users.forEach(u=>{u.avatar=okImg(u.avatar);if(!u.status)u.status='active';});
+  S.posts.forEach(p=>{p.image=okImg(p.image);if(!Array.isArray(p.tags))p.tags=[];if(!Array.isArray(p.likes))p.likes=[];if(!p.status)p.status='published';if(!CATS.includes(p.category))p.category='general';});
+}
+
+/* ---------- logging / notifications ---------- */
+function addLog(action,detail,actor){
+  const a=actor||me||{name:'—',username:'—',role:'—'};
+  S.logs.unshift({id:uid(),user:a.name,username:a.username,role:a.role,action,detail:detail||'',ts:now()});
+  if(S.logs.length>500)S.logs.length=500;
+}
+function addNotif(to,k,args,link){S.notifs.unshift({id:uid(),to,k,a:args||[],link:link||null,ts:now(),read:false});if(S.notifs.length>400)S.notifs.length=400;}
+function notifyAdmins(k,args,link,except){S.users.filter(u=>u.role==='Admin'&&u.status==='active'&&u.username!==except).forEach(u=>addNotif(u.username,k,args,link));}
+function addChange(type,data){S.changes.unshift({id:uid(),type,by:me.name,byUsername:me.username,byRole:me.role,data,ts:now()});if(S.changes.length>100)S.changes.length=100;}
+
+/* ---------- permissions ---------- */
+function can(a,p){
+  const r=me.role;
+  if(a==='post.add')return r==='Admin'||r==='Editor';
+  if(a==='post.edit'||a==='post.del')return r==='Admin'||(r==='Editor'&&p&&p.author===me.username);
+  if(a==='admin')return r==='Admin';
+  return false;
+}
+const isVisible=p=>p.status==='published'||me.role==='Admin'||p.author===me.username;
+const visPosts=()=>S.posts.filter(isVisible);
+const uBy=(un,nm)=>S.users.find(u=>u.username===un)||{username:un,name:nm||un};
+const authorOf=p=>uBy(p.author,p.authorName);
+
+/* ===================== modal ===================== */
+let modalClosable=true;
+function showModal(title,html,opts){
+  opts=opts||{};modalClosable=opts.closable!==false;
+  $('modalHost').innerHTML=`<div class="modal" onmousedown="if(event.target===this&&modalClosable)closeModal()"><div class="modal-box${opts.wide?' wide':''}" role="dialog">${modalClosable?`<button class="icon-btn mclose" onclick="closeModal()">${ico('x',18)}</button>`:''}<h2 class="mtitle">${title}</h2><div id="mbody">${html}</div></div></div>`;
+}
+function closeModal(){$('modalHost').innerHTML='';openPostId=null;modalClosable=true;if(window._askRes){const r=window._askRes;window._askRes=null;r(false);}}
+function askc(msg,okLabel){return new Promise(res=>{window._askRes=res;showModal(t('confirm'),`<p class="ask-msg">${esc(msg)}</p><div class="mfoot"><button class="btn ghost" onclick="askDone(false)">${t('cancel')}</button><button class="btn danger" onclick="askDone(true)">${okLabel||t('yes')}</button></div>`,{closable:false});});}
+function askDone(v){const r=window._askRes;window._askRes=null;$('modalHost').innerHTML='';modalClosable=true;if(r)r(v);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window._askRes)askDone(false);else if($('modalHost').innerHTML&&modalClosable)closeModal();}});
+
+/* ===================== auth ===================== */
+function setSession(rem){try{localStorage.removeItem(SESS);sessionStorage.removeItem(SESS);(rem?localStorage:sessionStorage).setItem(SESS,JSON.stringify({uid:meId}));}catch(e){}}
+function getSession(){try{return JSON.parse(sessionStorage.getItem(SESS)||localStorage.getItem(SESS)||'null');}catch(e){return null;}}
+function clearSession(){try{localStorage.removeItem(SESS);sessionStorage.removeItem(SESS);}catch(e){}}
+
+function renderLogin(){
+  const demoUsers=S?S.users.filter(u=>u.demo&&DEMO[u.username]):[];
+  $('root').innerHTML=`<div class="login-wrap"><div class="login-tools">${langSel()}${themeBtn()}</div>
+  <form class="login-card" onsubmit="doLogin();return false">
+    <h1>Nexus<span>Panel</span></h1><p class="sub">${t('app_sub')}</p>${storageOK?'':`<div class="note red">${t('no_storage')}</div>`}
+    ${demoUsers.length?`<div class="demo"><b>${t('demo')}</b><br>${demoUsers.map(u=>`${esc(u.username)} / ${esc(DEMO[u.username])} (${t('role_'+u.role)})`).join('<br>')}</div>`:''}
+    <div class="fg"><label class="lbl">${t('username')}</label><input class="in" id="lu" autocomplete="username" maxlength="40" autofocus></div>
+    <div class="fg"><label class="lbl">${t('password')}</label><input class="in" id="lp" type="password" autocomplete="current-password"></div>
+    <label class="chk"><input type="checkbox" id="lr">${t('remember')}</label>
+    <div class="err" id="lerr" hidden></div>
+    <button class="btn primary" style="width:100%;justify-content:center;padding:10px" type="submit">${t('signin')}</button>
+    <div class="login-links" style="gap:18px"><a onclick="openForgot()">${t('forgot')}</a>${S&&S.settings.regMode!=='closed'?`<a onclick="openRegister()"><b>${t('reg_link')}</b></a>`:''}</div>
+  </form></div>`;
+  $('modalHost').innerHTML='';
+}
+async function doLogin(){
+  const un=$('lu').value.trim().toLowerCase().slice(0,40),pw=$('lp').value,rem=$('lr').checked;
+  const showErr=m=>{const e=$('lerr');e.textContent=m;e.hidden=false;};
+  if(!un||!pw){showErr(t('bad_login'));return;}
+  S=readLS()||S;
+  const a0=S.attempts[un];
+  if(a0&&a0.until>now()){showErr(t('locked',Math.ceil((a0.until-now())/1000)));return;}
+  const u=S.users.find(x=>x.username.toLowerCase()===un);
+  let ok=false;
+  if(u)ok=(await hashPw(pw,u.salt))===u.pass;else await hashPw(pw,'00000000');
+  if(!ok){
+    let lock=0;
+    tx(()=>{const a=S.attempts[un]||{count:0,until:0};a.count++;if(a.count>=5){a.until=now()+60000;a.count=0;lock=60;}S.attempts[un]=a;addLog('login_fail',un,{name:'—',username:un,role:'—'});});
+    showErr(lock?t('locked',lock):t('bad_login'));return;
+  }
+  if(u.status==='blocked'){showErr(t('blocked'));return;}
+  if(u.status==='pending'){showErr(t('reg_wait'));return;}
+  meId=u.id;
+  tx(()=>{delete S.attempts[un];const x=S.users.find(v=>v.id===meId);x.lastLogin=now();me=x;addLog('login','');});
+  setSession(rem);lastAct=now();enterApp();
+}
+async function doLogout(){
+  if(!await askc(t('logout_q'),t('logout')))return;
+  tx(()=>addLog('logout',''));
+  clearSession();me=null;meId=null;renderLogin();
+}
+function forceLogout(msg){clearSession();me=null;meId=null;renderLogin();if(msg)toast(msg,'error');}
+function openForgot(){
+  showModal(t('forgot'),`<p class="muted" style="margin-bottom:14px">${t('forgot_d')}</p><div class="fg"><label class="lbl">${t('username')}</label><input class="in" id="fg_u" maxlength="40"></div><div class="mfoot"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="sendForgot()">${t('send_req')}</button></div>`);
+}
+function sendForgot(){
+  const un=$('fg_u').value.trim().toLowerCase();
+  if(un){tx(()=>{const u=S.users.find(x=>x.username.toLowerCase()===un);if(u&&!S.resets.some(r=>r.username===u.username&&!r.done)){S.resets.push({id:uid(),username:u.username,ts:now(),done:false});notifyAdmins('n_reset',[u.username],{t:'page',p:'users'});addLog('reset_req',u.username,{name:u.name,username:u.username,role:u.role});}});}
+  closeModal();toast(t('forgot_ok'));
+}
+
+/* ===================== shell ===================== */
+function enterApp(){
+  renderApp();
+  go(me.role==='Admin'?'dashboard':'posts');
+  if(me.mustChange)openPw(me.id,true);
+}
+function renderApp(){
+  $('root').innerHTML=`<header class="topbar">
+    <button class="icon-btn only-m" onclick="toggleSb()">${ico('menu',20)}</button>
+    <div class="logo">Nexus<span>Panel</span></div><span class="badge r-${me.role}">${t('role_'+me.role)}</span>
+    <div class="grow"></div>${langSel()}${themeBtn()}
+    <div class="bell-wrap"><button class="icon-btn" onclick="toggleBell(event)">${ico('bell',18)}<span class="cnt" id="bellCnt" hidden></span></button><div class="bell-panel" id="bellPanel"></div></div>
+    <div class="me-chip" onclick="go('settings')">${avatar(me,30)}<div class="me-txt"><b>${esc(me.name)}</b><small>@${esc(me.username)}</small></div></div>
+    <button class="btn ghost sm" onclick="doLogout()">${ico('logout',15)}<span class="hide-m">${t('logout')}</span></button>
+  </header>
+  <div class="layout"><aside class="sidebar" id="sidebar"></aside><div class="sb-overlay" id="sbOv" onclick="toggleSb(false)"></div><main class="main" id="main"></main></div>`;
+}
+function toggleSb(v){const s=$('sidebar'),o=$('sbOv');if(!s)return;const open=v===undefined?!s.classList.contains('open'):v;s.classList.toggle('open',open);o.classList.toggle('show',open);}
+function navItem(p,ic,label){return `<a class="nav${cur===p?' active':''}" onclick="go('${p}')">${ico(ic,17)}<span>${label}</span><span class="nbadge" id="nb-${p}" hidden></span></a>`;}
+function buildSidebar(){
+  const adm=me.role==='Admin';
+  let h=`<div class="sb-g">${t('g_main')}</div>`;
+  if(adm)h+=navItem('dashboard','dash',t('n_dash'));
+  h+=navItem('posts','posts',t('n_posts'))+navItem('saved','mark',t('n_saved'));
+  h+=`<div class="sb-g">${t('g_social')}</div>`+navItem('chat','chat',t('n_chat'));
+  if(adm)h+=`<div class="sb-g">${t('g_manage')}</div>`+navItem('users','users',t('n_users'))+navItem('logs','log',t('n_logs'))+navItem('changes','changes',t('n_changes'))+navItem('data','db',t('n_data'));
+  h+=`<div class="sb-g">${t('g_profile')}</div>`+navItem('settings','set',t('n_set'));
+  $('sidebar').innerHTML=h;
+}
+function setBadge(p,n,hot){const e=$('nb-'+p);if(!e)return;if(n>0){e.hidden=false;e.textContent=n;e.className='nbadge'+(hot?' hot':'');}else e.hidden=true;}
+function chatUnread(){const lr=S.chatRead[me.username]||0;return S.chats.filter(c=>c.ts>lr&&c.username!==me.username).length;}
+function updateBadges(){
+  if(!me)return;
+  setBadge('posts',visPosts().length);
+  setBadge('saved',(S.bookmarks[me.username]||[]).filter(id=>S.posts.some(p=>p.id===id&&isVisible(p))).length);
+  setBadge('chat',cur==='chat'?0:chatUnread(),true);
+  if(me.role==='Admin'){setBadge('users',S.resets.filter(r=>!r.done).length+S.users.filter(u=>u.status==='pending').length,true);setBadge('dashboard',S.posts.filter(p=>p.status==='pending').length,true);}
+  const un=S.notifs.filter(n=>n.to===me.username&&!n.read).length;const b=$('bellCnt');if(b){b.hidden=!un;b.textContent=un>9?'9+':un;}
+}
+const PAGES={dashboard:()=>pageDashboard(),posts:()=>pagePosts(),saved:()=>pageSaved(),chat:()=>pageChat(),users:()=>pageUsers(),logs:()=>pageLogs(),changes:()=>pageChanges(),data:()=>pageData(),settings:()=>pageSettings()};
+const ADMIN_PAGES=['dashboard','users','logs','changes','data'];
+function go(p){
+  if(ADMIN_PAGES.includes(p)&&me.role!=='Admin')p='posts';
+  const f=readLS();if(f&&f.users){S=f;const u=S.users.find(x=>x.id===meId);if(u)me=u;}
+  cur=p;buildSidebar();PAGES[p]();updateBadges();toggleSb(false);window.scrollTo(0,0);
+}
+function refresh(){
+  if(cur==='posts')renderPostGrid();else if(cur==='saved')pageSaved();else if(cur==='dashboard')pageDashboard();
+  if(openPostId)renderPostTop();
+  updateBadges();
+}
+
+/* ---------- notifications ---------- */
+function notifText(n){return t(n.k,...(n.a||[]).map(esc2));}
+const esc2=s=>String(s==null?'':s);
+function renderBell(){
+  const l=S.notifs.filter(n=>n.to===me.username).slice(0,20);
+  $('bellPanel').innerHTML=`<div class="bp-head"><b>${t('notifs')}</b>${l.some(n=>!n.read)?`<a onclick="readAllNotifs()">${t('mark_all')}</a>`:''}</div>`+(l.length?l.map(n=>`<div class="bp-item${n.read?'':' unread'}" onclick="openNotif(${n.id})"><div>${esc(notifText(n))}</div><small>${fmtDT(n.ts)}</small></div>`).join(''):`<div class="empty">${t('no_notifs')}</div>`);
+}
+function toggleBell(e){e.stopPropagation();const p=$('bellPanel');p.classList.toggle('open');if(p.classList.contains('open'))renderBell();}
+function readAllNotifs(){tx(()=>{S.notifs.forEach(n=>{if(n.to===me.username)n.read=true;});});renderBell();updateBadges();}
+function openNotif(id){
+  const n=S.notifs.find(x=>x.id===id);if(!n)return;
+  tx(()=>{const x=S.notifs.find(v=>v.id===id);if(x)x.read=true;});
+  $('bellPanel').classList.remove('open');
+  if(n.link&&n.link.t==='post'){if(cur!=='posts')go('posts');openPost(n.link.id);}
+  else if(n.link&&n.link.t==='page'&&(n.link.p!=='users'||me.role==='Admin'))go(n.link.p);
+  updateBadges();
+}
+document.addEventListener('click',e=>{
+  const p=$('bellPanel');if(p&&!e.target.closest('.bell-wrap'))p.classList.remove('open');
+  const eb=$('emojiBox');if(eb&&!e.target.closest('.emoji-wrap'))eb.hidden=true;
+});
+
+/* ===================== DASHBOARD ===================== */
+function barChart(labels,vals){
+  const W=420,H=170,pad=26,max=Math.max(1,...vals),bw=(W-pad*2)/vals.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+  [0,.5,1].forEach(f=>{const y=H-pad-(H-pad*2)*f;s+=`<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" class="grid"/><text x="${pad-5}" y="${y+3}" text-anchor="end" class="axis">${Math.round(max*f)}</text>`;});
+  vals.forEach((v,i)=>{const h=(H-pad*2)*v/max,x=pad+i*bw+bw*.2;s+=`<rect x="${x}" y="${H-pad-h}" width="${bw*.6}" height="${Math.max(h,0)}" rx="3" class="bar"><title>${labels[i]}: ${v}</title></rect><text x="${x+bw*.3}" y="${H-9}" text-anchor="middle" class="axis">${labels[i]}</text>`;});
+  return s+'</svg>';
+}
+function pageDashboard(){
+  const P=S.posts,td=dayKey(now());
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(now()-(6-i)*864e5);return{k:dayKey(d.getTime()),l:d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')};});
+  const pv7=days.map(d=>P.filter(p=>dayKey(p.ts)===d.k).length);
+  const ac7=days.map(d=>S.logs.filter(l=>dayKey(l.ts)===d.k).length);
+  const by={};S.logs.forEach(l=>{by[l.action]=(by[l.action]||0)+1;});
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+  const pend=P.filter(p=>p.status==='pending');
+  const score=p=>p.likes.length*3+(p.views||0)+S.comments.filter(c=>c.postId===p.id).length*2;
+  const best=P.filter(p=>p.status==='published').sort((a,b)=>score(b)-score(a)).slice(0,5);
+  const logins=S.logs.filter(l=>l.action==='login').slice(0,6);
+  const stat=(l,v,s,c)=>`<div class="stat${c?' click':''}"${c?` onclick="${c}"`:''}><div class="sl">${l}</div><div class="sv">${v}</div><div class="ss">${s||'&nbsp;'}</div></div>`;
+  $('main').innerHTML=head(t('n_dash'),t('dash_sub'))+`
+  <div class="stats">
+    ${stat(t('s_posts'),P.length,t('s_pub')+': '+P.filter(p=>p.status==='published').length,"go('posts')")}
+    ${stat(t('s_pending'),pend.length,'',"pv.status='pending';go('posts')")}
+    ${stat(t('s_users'),S.users.length,S.users.filter(u=>u.status==='blocked').length+' '+t('blocked_s').toLowerCase(),"go('users')")}
+    ${stat(t('s_today'),P.filter(p=>dayKey(p.ts)===td).length,fmtDate(now()))}
+    ${stat(t('s_comments'),S.comments.length)}
+    ${stat(t('s_likes'),P.reduce((a,p)=>a+p.likes.length,0))}
+    ${stat(t('s_views'),P.reduce((a,p)=>a+(p.views||0),0))}
+    ${stat(t('n_chat'),S.chats.length)}
+  </div>
+  <div class="two"><div class="card"><h3>${t('ch_posts7')}</h3>${barChart(days.map(d=>d.l),pv7)}</div><div class="card"><h3>${t('ch_act7')}</h3>${barChart(days.map(d=>d.l),ac7)}</div></div>
+  <div class="two"><div class="card"><h3>${t('ch_actions')}</h3>${top.length?top.map(([a,n])=>`<div class="hbar"><span class="nm">${t('a_'+a)}</span><span class="tr"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join(''):`<div class="empty">${t('no_logs')}</div>`}</div>
+  <div class="card"><h3>${t('top_posts')}</h3>${best.length?best.map(p=>`<div class="row-item"><span class="t"><a onclick="openPost(${p.id})">${esc(p.title)}</a></span><small>${ico('heart',12)} ${p.likes.length} &nbsp; ${ico('eye',12)} ${p.views||0}</small></div>`).join(''):`<div class="empty">${t('no_posts')}</div>`}</div></div>
+  <div class="two"><div class="card"><h3>${t('pend_appr')}</h3>${pend.length?pend.map(p=>`<div class="row-item"><span class="t"><a onclick="openPost(${p.id})">${esc(p.title)}</a><br><small>${esc(authorOf(p).name)}</small></span><button class="btn sgreen sm" onclick="approvePost(${p.id})">${ico('check',14)}</button><button class="btn sred sm" onclick="openReject(${p.id})">${ico('x',14)}</button></div>`).join(''):`<div class="empty">${t('no_pending')}</div>`}</div>
+  <div class="card"><h3>${t('recent_logins')}</h3>${logins.length?logins.map(l=>`<div class="row-item">${avatar(uBy(l.username,l.user),26)}<span class="t">${esc(l.user)} <small>@${esc(l.username)}</small></span><small>${fmtDT(l.ts)}</small></div>`).join(''):`<div class="empty">${t('no_logs')}</div>`}</div></div>`;
+}
+
+/* ===================== POSTS ===================== */
+let pv={q:'',cat:'',tag:'',sort:'new',status:'',page:1};
+const PER=9;
+const catOpts=(sel,all)=>(all?`<option value="">${t('all_cats')}</option>`:'')+CATS.map(c=>`<option value="${c}"${sel===c?' selected':''}>${t('c_'+c)}</option>`).join('');
+function pagePosts(){
+  const adm=me.role!=='User';
+  $('main').innerHTML=head(t('posts'),t('posts_sub'),can('post.add')?`<button class="btn primary" onclick="openPostForm()">${ico('plus')}${t('new_post')}</button>`:'')+`
+  <div class="card toolbar">
+    <div class="search">${ico('search',16)}<input class="in" placeholder="${esc(t('search_ph'))}" value="${esc(pv.q)}" oninput="pv.q=this.value;pv.page=1;renderPostGrid()"></div>
+    <select class="in" onchange="pv.cat=this.value;pv.page=1;renderPostGrid()">${catOpts(pv.cat,true)}</select>
+    <select class="in" onchange="pv.sort=this.value;pv.page=1;renderPostGrid()">${['new','old','pop','liked'].map(s=>`<option value="${s}"${pv.sort===s?' selected':''}>${t('sort_'+s)}</option>`).join('')}</select>
+    ${adm?`<select class="in" onchange="pv.status=this.value;pv.page=1;renderPostGrid()"><option value="">${t('all_status')}</option>${['published','pending','rejected'].map(s=>`<option value="${s}"${pv.status===s?' selected':''}>${t('st_'+s)}</option>`).join('')}</select>`:''}
+  </div><div id="tagBar" class="tagbar"></div><div id="postGrid" class="posts-grid"></div><div id="pager"></div>`;
+  renderPostGrid();
+}
+function filteredPosts(){
+  let l=visPosts();const q=pv.q.trim().toLowerCase();
+  if(q)l=l.filter(p=>(p.title+' '+plain(p.content)+' '+authorOf(p).name+' '+p.tags.join(' ')).toLowerCase().includes(q));
+  if(pv.cat)l=l.filter(p=>p.category===pv.cat);
+  if(pv.tag)l=l.filter(p=>p.tags.includes(pv.tag));
+  if(pv.status)l=l.filter(p=>p.status===pv.status);
+  const so={new:(a,b)=>b.ts-a.ts,old:(a,b)=>a.ts-b.ts,pop:(a,b)=>(b.views||0)-(a.views||0),liked:(a,b)=>b.likes.length-a.likes.length};
+  return l.sort((a,b)=>(b.pinned-a.pinned)||so[pv.sort](a,b));
+}
+function renderPostGrid(){
+  const g=$('postGrid');if(!g)return;
+  const l=filteredPosts(),pages=Math.max(1,Math.ceil(l.length/PER));
+  if(pv.page>pages)pv.page=pages;
+  $('tagBar').innerHTML=pv.tag?`<span class="chip">${esc(t('tag_filter',pv.tag))} <a onclick="setTag('')" style="margin-left:4px">${ico('x',12)}</a></span>`:'';
+  g.innerHTML=l.length?l.slice((pv.page-1)*PER,pv.page*PER).map(postCard).join(''):`<div class="empty" style="grid-column:1/-1">${t('no_posts')}</div>`;
+  $('pager').innerHTML=pager(pv.page,pages,'pvGo');
+}
+function pvGo(d){pv.page+=d;renderPostGrid();window.scrollTo(0,0);}
+function setTag(g){pv.tag=g;pv.page=1;if(cur!=='posts'){go('posts');}else renderPostGrid();closeModal();}
+function postCard(p){
+  const au=authorOf(p),liked=p.likes.includes(me.username),saved=(S.bookmarks[me.username]||[]).includes(p.id);
+  const cc=S.comments.filter(c=>c.postId===p.id).length,adm=me.role==='Admin';
+  return `<article class="post-card${p.pinned?' pinned':''}">
+   <div class="post-img" onclick="openPost(${p.id})">${p.image?`<img src="${p.image}" alt="">`:ico('posts',34)}
+    <div class="img-badges">${p.pinned?`<span class="chip amber">${ico('pin',12)}${t('pinned')}</span>`:''}${p.status!=='published'?`<span class="chip ${p.status==='pending'?'amber':'red'}">${t('st_'+p.status)}</span>`:''}</div></div>
+   <div class="post-body"><div class="post-cat">${t('c_'+p.category)}</div>
+    <h3 class="post-title" onclick="openPost(${p.id})">${esc(p.title)}</h3>
+    <div class="post-meta">${avatar(au,20)}<span>${esc(au.name)}</span><span class="sep">·</span><span>${fmtDate(p.ts)}</span></div>
+    <p class="post-ex">${esc(plain(p.content).slice(0,160))}</p>
+    ${p.tags.length?`<div class="tags">${p.tags.map(g=>`<a class="tag" data-tag="${esc(g)}" onclick="setTag(this.dataset.tag)">#${esc(g)}</a>`).join('')}</div>`:''}
+   </div>
+   <div class="post-foot">
+    <button class="act${liked?' on red':''}" onclick="toggleLike(${p.id})">${ico('heart',15,liked)}${p.likes.length}</button>
+    <button class="act" onclick="openPost(${p.id})">${ico('msg',15)}${cc}</button>
+    <span class="act static">${ico('eye',15)}${p.views||0}</span>
+    <button class="act${saved?' on':''}" onclick="toggleSave(${p.id})" style="margin-left:auto">${ico('mark',15,saved)}</button>
+    ${adm&&p.status==='pending'?`<button class="act g" title="${t('approve')}" onclick="approvePost(${p.id})">${ico('check',15)}</button><button class="act r" title="${t('reject')}" onclick="openReject(${p.id})">${ico('x',15)}</button>`:''}
+    ${adm&&p.status==='published'?`<button class="act${p.pinned?' on':''}" title="${p.pinned?t('unpin'):t('pin')}" onclick="togglePin(${p.id})">${ico('pin',15)}</button>`:''}
+    ${can('post.edit',p)?`<button class="act" title="${t('edit_post')}" onclick="openPostForm(${p.id})">${ico('edit',15)}</button>`:''}
+    ${can('post.del',p)?`<button class="act r" onclick="deletePost(${p.id})">${ico('trash',15)}</button>`:''}
+   </div></article>`;
+}
+function pageSaved(){
+  const ids=S.bookmarks[me.username]||[];
+  const l=S.posts.filter(p=>ids.includes(p.id)&&isVisible(p)).sort((a,b)=>b.ts-a.ts);
+  $('main').innerHTML=head(t('saved_t'),t('saved_sub'))+`<div class="posts-grid">${l.length?l.map(postCard).join(''):`<div class="empty" style="grid-column:1/-1">${t('no_saved')}</div>`}</div>`;
+}
+function toggleLike(id){tx(()=>{const p=S.posts.find(x=>x.id===id);if(!p||!isVisible(p))return;const i=p.likes.indexOf(me.username);if(i>-1)p.likes.splice(i,1);else p.likes.push(me.username);});refresh();}
+function toggleSave(id){tx(()=>{const a=S.bookmarks[me.username]=S.bookmarks[me.username]||[];const i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);});refresh();}
+function togglePin(id){tx(()=>{if(me.role!=='Admin')return;const p=S.posts.find(x=>x.id===id);if(p)p.pinned=!p.pinned;});refresh();}
+
+/* ---------- moderation ---------- */
+function approvePost(id){
+  let title='';
+  tx(()=>{if(me.role!=='Admin')return;const p=S.posts.find(x=>x.id===id);if(!p)return;p.status='published';p.reason='';title=p.title;if(p.author!==me.username)addNotif(p.author,'n_approved',[p.title],{t:'post',id});addLog('post_approve',p.title);});
+  if(title)toast(t('post_approved'));refresh();
+}
+function openReject(id){
+  showModal(t('reject'),`<div class="fg"><label class="lbl">${t('reject_reason')}</label><textarea class="in" id="rj_r" maxlength="300"></textarea></div><div class="mfoot"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn danger" onclick="doReject(${id})">${t('reject')}</button></div>`);
+}
+function doReject(id){
+  const r=$('rj_r').value.trim();
+  tx(()=>{if(me.role!=='Admin')return;const p=S.posts.find(x=>x.id===id);if(!p)return;p.status='rejected';p.reason=r;p.pinned=false;if(p.author!==me.username)addNotif(p.author,'n_rejected',[p.title],{t:'post',id});addLog('post_reject',p.title);});
+  closeModal();toast(t('post_rejected'));refresh();
+}
+
+/* ---------- rich editor ---------- */
+function editorHtml(html){
+  const b=(c,l)=>`<button type="button" onmousedown="event.preventDefault();fmt('${c}')">${l}</button>`;
+  return `<div class="rte"><div class="rte-bar">${b('bold','<b>B</b>')}${b('italic','<i>I</i>')}${b('underline','<u>U</u>')}${b('insertUnorderedList','•')}${b('insertOrderedList','1.')}<button type="button" onmousedown="event.preventDefault();addLink()">${ico('link',14)}</button>${b('removeFormat','Tx')}</div><div id="pf_c" class="rte-area" contenteditable="true" onpaste="pastePlain(event)">${html}</div></div>`;
+}
+function fmt(c){document.execCommand(c,false,null);}
+function addLink(){
+  const sel=getSelection();const r=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;
+  const url=prompt(t('link_url'),'https://');
+  if(r){sel.removeAllRanges();sel.addRange(r);}
+  if(url&&/^https?:\/\//i.test(url.trim()))document.execCommand('createLink',false,url.trim());
+}
+function pastePlain(e){e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s);}
+
+/* ---------- post form ---------- */
+let editId=null,tempImg;
+function openPostForm(id){
+  editId=id||null;tempImg=undefined;
+  const p=id?S.posts.find(x=>x.id===id):null;
+  if(id&&(!p||!can('post.edit',p)))return toast(t('no_perm'),'error');
+  if(!id&&!can('post.add'))return toast(t('no_perm'),'error');
+  showModal(id?t('edit_post'):t('new_post'),`
+   <div class="fg"><label class="lbl">${t('post_title')}</label><input class="in" id="pf_t" maxlength="120" value="${p?esc(p.title):''}"></div>
+   <div class="grid2"><div class="fg"><label class="lbl">${t('post_cat')}</label><select class="in" id="pf_cat">${catOpts(p?p.category:'general')}</select></div>
+   <div class="fg"><label class="lbl">${t('post_tags')}</label><input class="in" id="pf_tags" value="${p?esc(p.tags.join(', ')):''}"></div></div>
+   <div class="fg"><label class="lbl">${t('post_content')}</label>${editorHtml(p?sanitize(p.content):'')}</div>
+   <div class="fg"><label class="lbl">${t('post_img')}</label><div class="img-pick"><label class="btn ghost sm">${ico('ul',14)}${t('pick_img')}<input type="file" accept="image/*" hidden onchange="pickImg(this)"></label><button type="button" class="btn ghost sm" onclick="rmImg()">${t('rm_img')}</button></div><div id="imgPrev" class="img-prev">${p&&p.image?`<img src="${p.image}" alt="">`:''}</div></div>
+   ${me.role==='Editor'?`<div class="note">${t('need_approval')}</div>`:''}
+   <div class="mfoot"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="savePost()">${t('save')}</button></div>`,{wide:true});
+}
+async function pickImg(inp){const f=inp.files[0];if(!f)return;try{tempImg=await compressImg(f,1000,.8);$('imgPrev').innerHTML=`<img src="${tempImg}" alt="">`;}catch(e){toast(t('imp_bad'),'error');}}
+function rmImg(){tempImg=null;$('imgPrev').innerHTML='';}
+function savePost(){
+  const title=$('pf_t').value.trim(),content=sanitize($('pf_c').innerHTML),cat=$('pf_cat').value;
+  if(!title||!plain(content)){toast(t('fill_req'),'error');return;}
+  const tags=[...new Set($('pf_tags').value.split(',').map(s=>s.trim().toLowerCase().replace(/[^\p{L}\p{N}_-]/gu,'')).filter(Boolean))].slice(0,6);
+  let msg='post_saved';
+  tx(()=>{
+    if(editId){
+      const p=S.posts.find(x=>x.id===editId);if(!p||!can('post.edit',p))return;
+      addChange('edit',{postId:p.id,postTitle:p.title,oldTitle:p.title,oldContent:p.content,newTitle:title,newContent:content,oldTags:p.tags,newTags:tags});
+      p.title=title;p.content=content;p.category=cat;p.tags=tags;if(tempImg!==undefined)p.image=tempImg;
+      if(me.role!=='Admin'){p.status='pending';p.reason='';notifyAdmins('n_pending',[title],{t:'post',id:p.id},me.username);msg='post_sent';}
+      addLog('post_edit',title);
+    }else{
+      if(!can('post.add'))return;
+      const st=me.role==='Admin'?'published':'pending',id=nextId('post');
+      S.posts.push({id,title,content,author:me.username,authorName:me.name,ts:now(),image:tempImg||null,category:cat,tags,status:st,pinned:false,views:0,likes:[]});
+      if(st==='pending'){notifyAdmins('n_pending',[title],{t:'post',id},me.username);msg='post_sent';}
+      addLog('post_add',title);
+    }
+  });
+  tempImg=undefined;closeModal();toast(t(msg));
+  if(cur==='posts'||cur==='saved'||cur==='dashboard')go(cur);else updateBadges();
+}
+async function deletePost(id){
+  const p0=S.posts.find(x=>x.id===id);if(!p0||!can('post.del',p0))return;
+  if(!await askc(t('del_post_q'),t('delete_btn')))return;
+  tx(()=>{
+    const p=S.posts.find(x=>x.id===id);if(!p||!can('post.del',p))return;
+    addChange('delete',{postTitle:p.title,post:p,comments:S.comments.filter(c=>c.postId===id)});
+    S.posts=S.posts.filter(x=>x.id!==id);S.comments=S.comments.filter(c=>c.postId!==id);addLog('post_del',p.title);
+  });
+  toast(t('post_deleted'));go(cur);
+}
+
+/* ---------- view post ---------- */
+function openPost(id){
+  const p=S.posts.find(x=>x.id===id);if(!p||!isVisible(p))return;
+  const vk='np_v'+id;
+  try{if(!sessionStorage.getItem(vk)){sessionStorage.setItem(vk,'1');tx(()=>{const q=S.posts.find(x=>x.id===id);if(q)q.views=(q.views||0)+1;});}}catch(e){}
+  openPostId=id;
+  showModal(esc(p.title),`<div id="pmTop"></div><div id="pmComments"></div><div class="cm-in"><input class="in" id="ci" maxlength="400" placeholder="${esc(t('write_comment'))}" onkeydown="if(event.key==='Enter')addComment(${id})"><button class="btn primary" onclick="addComment(${id})">${ico('send',15)}</button></div>`,{wide:true});
+  openPostId=id;renderPostTop();renderComments();
+}
+function renderPostTop(){
+  const p=S.posts.find(x=>x.id===openPostId),el=$('pmTop');
+  if(!p||!el)return;
+  const au=authorOf(p),liked=p.likes.includes(me.username),saved=(S.bookmarks[me.username]||[]).includes(p.id);
+  el.innerHTML=`${p.image?`<img class="pm-img" src="${p.image}" alt="">`:''}
+  <div class="post-meta">${avatar(au,24)}<b>${esc(au.name)}</b><span class="sep">·</span><span>${fmtDT(p.ts)}</span><span class="chip">${t('c_'+p.category)}</span>${p.status!=='published'?`<span class="chip ${p.status==='pending'?'amber':'red'}">${t('st_'+p.status)}</span>`:''}</div>
+  ${p.status==='rejected'&&p.reason?`<div class="note red">${t('rejected_why',esc(p.reason))}</div>`:''}
+  <div class="rich">${sanitize(p.content)}</div>
+  ${p.tags.length?`<div class="tags">${p.tags.map(g=>`<a class="tag" data-tag="${esc(g)}" onclick="setTag(this.dataset.tag)">#${esc(g)}</a>`).join('')}</div>`:''}
+  <div class="pm-acts"><button class="act${liked?' on red':''}" onclick="toggleLike(${p.id})">${ico('heart',16,liked)}${p.likes.length}</button><button class="act${saved?' on':''}" onclick="toggleSave(${p.id})">${ico('mark',16,saved)}</button><span class="act static">${ico('eye',16)}${p.views||0}</span></div>`;
+}
+function renderComments(){
+  const el=$('pmComments');if(!el)return;
+  const l=S.comments.filter(c=>c.postId===openPostId).sort((a,b)=>a.ts-b.ts);
+  el.innerHTML=`<h3 style="margin-bottom:12px">${t('comments')} (${l.length})</h3>`+(l.length?l.map(c=>{const u=uBy(c.username,c.name);return `<div class="cm">${avatar(u,28)}<div class="cm-b"><div class="cm-h"><b>${esc(u.name)}</b><small>${fmtDT(c.ts)}</small>${(me.role==='Admin'||me.username===c.username)?`<a class="cm-del" onclick="delComment(${c.id})">${ico('trash',13)}</a>`:''}</div><div>${esc(c.text)}</div></div></div>`;}).join(''):`<div class="empty">${t('no_comments')}</div>`);
+}
+function addComment(postId){
+  const inp=$('ci');if(!inp)return;const text=inp.value.trim();if(!text)return;
+  tx(()=>{
+    const p=S.posts.find(x=>x.id===postId);if(!p||!isVisible(p))return;
+    S.comments.push({id:uid(),postId,username:me.username,name:me.name,text:text.slice(0,400),ts:now()});
+    if(p.author!==me.username)addNotif(p.author,'n_comment',[me.name,p.title],{t:'post',id:postId});
+    addLog('comment',p.title);
+  });
+  inp.value='';renderComments();updateBadges();if(cur==='posts')renderPostGrid();
+}
+function delComment(id){tx(()=>{const c=S.comments.find(x=>x.id===id);if(c&&(me.role==='Admin'||c.username===me.username))S.comments=S.comments.filter(x=>x.id!==id);});renderComments();if(cur==='posts')renderPostGrid();}
+
+/* ===================== USERS ===================== */
+let uq='';
+function pageUsers(){
+  const reqs=S.resets.filter(r=>!r.done);
+  $('main').innerHTML=head(t('users_t'),t('users_sub'),`<button class="btn primary" onclick="openAddUser()">${ico('plus')}${t('add_user')}</button>`)+
+  (reqs.length?`<div class="card"><h3>${t('reset_req')}</h3>${reqs.map(r=>{const u=uBy(r.username);return `<div class="row-item">${avatar(u,28)}<span class="t"><b>${esc(u.name)}</b> <small>@${esc(r.username)} · ${fmtDT(r.ts)}</small></span><button class="btn primary sm" onclick="giveTemp(${r.id})">${ico('key',14)}${t('give_temp')}</button></div>`;}).join('')}</div>`:'')+
+  `<div class="card toolbar"><div class="search">${ico('search',16)}<input class="in" placeholder="${esc(t('search_users'))}" value="${esc(uq)}" oninput="uq=this.value;renderUserRows()"></div><label class="lbl" style="margin:0">${t('reg_mode')}</label><select class="in" onchange="setRegMode(this.value)">${['open','approval','closed'].map(m=>`<option value="${m}"${S.settings.regMode===m?' selected':''}>${t('reg_'+(m==='closed'?'off':m))}</option>`).join('')}</select></div>
+  <div class="card" style="padding:0"><div class="tbl"><table><thead><tr><th>${t('user')}</th><th>${t('u_role')}</th><th>${t('u_email')}</th><th>${t('u_status')}</th><th>${t('u_last')}</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div></div>`;
+  renderUserRows();
+}
+function renderUserRows(){
+  const q=uq.trim().toLowerCase();
+  const l=S.users.filter(u=>!q||(u.name+' '+u.username+' '+(u.email||'')).toLowerCase().includes(q));
+  $('usersBody').innerHTML=l.map(u=>{
+    const self=u.id===me.id;
+    return `<tr><td><div class="ucell">${avatar(u,34)}<div><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></div></div></td>
+    <td>${self?`<span class="badge r-${u.role}">${t('role_'+u.role)}</span>`:`<select class="in sel-sm" onchange="setRole(${u.id},this.value)">${['User','Editor','Admin'].map(r=>`<option value="${r}"${u.role===r?' selected':''}>${t('role_'+r)}</option>`).join('')}</select>`}</td>
+    <td class="muted">${esc(u.email||'—')}</td>
+    <td><span class="chip ${u.status==='blocked'?'red':u.status==='pending'?'amber':'green'}">${u.status==='blocked'?t('blocked_s'):u.status==='pending'?t('pending_s'):t('active')}</span></td>
+    <td class="muted">${u.lastLogin?fmtDT(u.lastLogin):t('never')}</td>
+    <td><div class="acts"><button class="btn ghost sm" title="${t('change_pw')}" onclick="openPw(${u.id})">${ico('key',14)}</button>
+    ${self?'':`<button class="btn ghost sm" title="${u.status==='active'?t('block'):u.status==='pending'?t('approve_user'):t('unblock')}" onclick="toggleBlock(${u.id})">${ico(u.status==='pending'?'check':'ban',14)}</button><button class="btn sred sm" onclick="delUser(${u.id})">${ico('trash',14)}</button>`}</div></td></tr>`;
+  }).join('');
+}
+function openAddUser(){
+  showModal(t('add_user'),`<div class="grid2"><div class="fg"><label class="lbl">${t('u_login')}</label><input class="in" id="nu_u" maxlength="20" autocomplete="off"></div><div class="fg"><label class="lbl">${t('u_name')}</label><input class="in" id="nu_n" maxlength="60"></div></div>
+  <div class="grid2"><div class="fg"><label class="lbl">${t('password')}</label><input class="in" id="nu_p" type="password" autocomplete="new-password" oninput="pwLive(this.value,'nu_box')"><div id="nu_box"></div></div>
+  <div class="fg"><label class="lbl">${t('u_role')}</label><select class="in" id="nu_r">${['User','Editor','Admin'].map(r=>`<option value="${r}">${t('role_'+r)}</option>`).join('')}</select></div></div>
+  <div class="fg"><label class="lbl">${t('u_email')}</label><input class="in" id="nu_e" type="email" maxlength="80"></div>
+  <label class="chk"><input type="checkbox" id="nu_m" checked>${t('must_change')}</label>
+  <div class="mfoot"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="saveNewUser()">${t('add')}</button></div>`);
+}
+async function saveNewUser(){
+  const un=$('nu_u').value.trim(),name=$('nu_n').value.trim(),pw=$('nu_p').value,role=$('nu_r').value,email=$('nu_e').value.trim(),mc=$('nu_m').checked;
+  if(!/^[A-Za-z0-9_.-]{3,20}$/.test(un)){toast(t('login_bad'),'error');return;}
+  if(!name){toast(t('fill_req'),'error');return;}
+  const er=checkPassword(pw);if(er.length){toast(er[0],'error');pwLive(pw,'nu_box');return;}
+  if(S.users.some(u=>u.username.toLowerCase()===un.toLowerCase())){toast(t('login_taken'),'error');return;}
+  const salt=rnd(),pass=await hashPw(pw,salt);
+  let dup=false;
+  tx(()=>{
+    if(me.role!=='Admin')return;
+    if(S.users.some(u=>u.username.toLowerCase()===un.toLowerCase())){dup=true;return;}
+    S.users.push({id:nextId('user'),username:un,name,email,role,salt,pass,status:'active',avatar:null,mustChange:mc,demo:false,lastLogin:0,created:now()});
+    addLog('user_add','@'+un+' ('+role+')');
+  });
+  if(dup){toast(t('login_taken'),'error');return;}
+  closeModal();toast(t('user_added'));go('users');
+}
+function setRole(id,role){
+  tx(()=>{if(me.role!=='Admin'||id===me.id)return;const u=S.users.find(x=>x.id===id);if(!u)return;u.role=role;addLog('role','@'+u.username+' → '+role);});
+  toast(t('role_changed'));
+}
+function toggleBlock(id){
+  let b=false;
+  tx(()=>{if(me.role!=='Admin'||id===me.id)return;const u=S.users.find(x=>x.id===id);if(!u)return;u.status=u.status==='active'?'blocked':'active';b=u.status==='blocked';addLog('block','@'+u.username+(b?' (blocked)':' (active)'));});
+  toast(b?t('user_blocked'):t('user_unblocked'));go('users');
+}
+async function delUser(id){
+  const u0=S.users.find(x=>x.id===id);if(!u0||id===me.id)return;
+  if(!await askc(t('del_user_q',u0.username),t('delete_btn')))return;
+  tx(()=>{if(me.role!=='Admin'||id===me.id)return;const u=S.users.find(x=>x.id===id);if(!u)return;S.users=S.users.filter(x=>x.id!==id);addLog('user_del','@'+u.username);});
+  toast(t('user_deleted'));go('users');
+}
+async function giveTemp(rid){
+  const r0=S.resets.find(x=>x.id===rid);if(!r0)return;
+  const pw=genTemp(),salt=rnd(),pass=await hashPw(pw,salt);let un='';
+  tx(()=>{if(me.role!=='Admin')return;const r=S.resets.find(x=>x.id===rid),u=r&&S.users.find(x=>x.username===r.username);if(!u)return;u.salt=salt;u.pass=pass;u.mustChange=true;u.demo=false;r.done=true;un=u.username;addLog('pw_change','@'+u.username+' (temp)');});
+  if(!un)return;
+  showModal(t('temp_pw_t'),`<p class="muted" style="margin-bottom:12px">@${esc(un)}</p><div class="temp-pw" id="tpw">${esc(pw)}</div><p class="muted" style="font-size:13px">${t('temp_pw_d')}</p><div class="mfoot"><button class="btn ghost" onclick="copyTemp()">${t('copy')}</button><button class="btn primary" onclick="closeModal();go('users')">OK</button></div>`);
+}
+function copyTemp(){const s=$('tpw').textContent;try{navigator.clipboard.writeText(s).then(()=>toast(t('copied')));}catch(e){}}
+
+/* ---------- registration ---------- */
+function setRegMode(m){tx(()=>{if(me.role==='Admin'&&['open','approval','closed'].includes(m))S.settings.regMode=m;});toast(t('reg_mode_saved'));}
+function openRegister(){
+  S=readLS()||S;
+  if(S.settings.regMode==='closed'){toast(t('reg_closed'),'error');return;}
+  showModal(t('reg_title'),`<div class="grid2"><div class="fg"><label class="lbl">${t('u_login')}</label><input class="in" id="rg_u" maxlength="20" autocomplete="off"></div><div class="fg"><label class="lbl">${t('u_name')}</label><input class="in" id="rg_n" maxlength="60"></div></div>
+  <div class="fg"><label class="lbl">${t('u_email')}</label><input class="in" id="rg_e" type="email" maxlength="80"></div>
+  <div class="grid2"><div class="fg"><label class="lbl">${t('password')}</label><input class="in" id="rg_p" type="password" autocomplete="new-password" oninput="pwLive(this.value,'rg_box')"><div id="rg_box"></div></div>
+  <div class="fg"><label class="lbl">${t('pw_rep')}</label><input class="in" id="rg_r" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"></div></div>
+  ${S.settings.regMode==='approval'?`<div class="note">${t('reg_wait')}</div>`:''}
+  <div class="mfoot"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="doRegister()">${t('reg_btn')}</button></div>`);
+}
+async function doRegister(){
+  const un=$('rg_u').value.trim(),name=$('rg_n').value.trim(),email=$('rg_e').value.trim(),pw=$('rg_p').value,rp=$('rg_r').value;
+  if(!/^[A-Za-z0-9_.-]{3,20}$/.test(un)){toast(t('login_bad'),'error');return;}
+  if(!name){toast(t('fill_req'),'error');return;}
+  const er=checkPassword(pw);if(er.length){toast(er[0],'error');pwLive(pw,'rg_box');return;}
+  if(pw!==rp){toast(t('pw_mismatch'),'error');return;}
+  const salt=rnd(),pass=await hashPw(pw,salt);
+  let res='ok';
+  tx(()=>{
+    if(S.settings.regMode==='closed'){res='closed';return;}
+    if(S.users.some(u=>u.username.toLowerCase()===un.toLowerCase())){res='dup';return;}
+    const st=S.settings.regMode==='open'?'active':'pending';
+    S.users.push({id:nextId('user'),username:un,name,email,role:'User',salt,pass,status:st,avatar:null,mustChange:false,demo:false,lastLogin:0,created:now()});
+    addLog('register','@'+un+(st==='pending'?' (pending)':''),{name,username:un,role:'User'});
+    if(st==='pending'){notifyAdmins('n_newuser',[un],{t:'page',p:'users'});res='wait';}
+  });
+  if(res==='dup'){toast(t('login_taken'),'error');return;}
+  if(res==='closed'){closeModal();toast(t('reg_closed'),'error');return;}
+  closeModal();renderLogin();$('lu').value=un;
+  toast(t(res==='wait'?'reg_wait_ok':'reg_done'));
+}
+
+/* ---------- password modal ---------- */
+function openPw(id,forced){
+  const own=id===me.id&&!forced;
+  showModal(forced?t('pw_forced'):t('change_pw'),`<input type="hidden" id="pw_uid" value="${id}">
+  ${own?`<div class="fg"><label class="lbl">${t('pw_cur')}</label><input class="in" type="password" id="pw_cur" autocomplete="current-password"></div>`:''}
+  <div class="fg"><label class="lbl">${t('pw_new')}</label><input class="in" type="password" id="pw_new" autocomplete="new-password" oninput="pwLive(this.value,'pw_box')"><div id="pw_box"></div></div>
+  <div class="fg"><label class="lbl">${t('pw_rep')}</label><input class="in" type="password" id="pw_rep" autocomplete="new-password"></div>
+  <div class="mfoot">${forced?'':`<button class="btn ghost" onclick="closeModal()">${t('cancel')}</button>`}<button class="btn primary" onclick="savePw(${forced?1:0})">${t('save')}</button></div>`,{closable:!forced});
+}
+async function savePw(forced){
+  const id=+$('pw_uid').value,nw=$('pw_new').value,rp=$('pw_rep').value,cu=$('pw_cur');
+  const u=S.users.find(x=>x.id===id);if(!u)return;
+  if(id!==me.id&&me.role!=='Admin')return;
+  if(cu&&(await hashPw(cu.value,u.salt))!==u.pass){toast(t('pw_wrong_cur'),'error');return;}
+  const er=checkPassword(nw);if(er.length){toast(er[0],'error');pwLive(nw,'pw_box');return;}
+  if(nw!==rp){toast(t('pw_mismatch'),'error');return;}
+  const salt=rnd(),pass=await hashPw(nw,salt);
+  tx(()=>{const x=S.users.find(v=>v.id===id);if(!x)return;x.salt=salt;x.pass=pass;x.mustChange=id!==me.id;x.demo=false;addLog('pw_change','@'+x.username);});
+  modalClosable=true;closeModal();toast(t('pw_saved'));
+  if(forced){renderApp();go(cur);}
+}
+
+/* ===================== LOGS ===================== */
+let lv={user:'',action:'',page:1};
+const LPER=40;
+function pageLogs(){
+  const users=[...new Set(S.logs.map(l=>l.username))];
+  const acts=[...new Set(S.logs.map(l=>l.action))];
+  $('main').innerHTML=head(t('logs_t'),t('logs_sub'),`<button class="btn ghost" onclick="exportLogs()">${ico('dl',15)}${t('export_csv')}</button><button class="btn ghost" onclick="clearLogs()">${ico('trash',15)}${t('clear')}</button>`)+
+  `<div class="card toolbar"><select class="in" onchange="lv.user=this.value;lv.page=1;renderLogRows()"><option value="">${t('all_users')}</option>${users.map(u=>`<option value="${esc(u)}"${lv.user===u?' selected':''}>${esc(u)}</option>`).join('')}</select>
+  <select class="in" onchange="lv.action=this.value;lv.page=1;renderLogRows()"><option value="">${t('all_actions')}</option>${acts.map(a=>`<option value="${esc(a)}"${lv.action===a?' selected':''}>${esc(t('a_'+a))}</option>`).join('')}</select><span class="muted grow" style="text-align:right" id="lcount"></span></div>
+  <div class="card" style="padding:0"><div class="tbl"><table><thead><tr><th>${t('time')}</th><th>${t('user')}</th><th>${t('u_role')}</th><th>${t('action')}</th><th>${t('detail')}</th></tr></thead><tbody id="logsBody"></tbody></table></div></div><div id="lpager"></div>`;
+  renderLogRows();
+}
+function filteredLogs(){return S.logs.filter(l=>(!lv.user||l.username===lv.user)&&(!lv.action||l.action===lv.action));}
+function renderLogRows(){
+  const l=filteredLogs(),pages=Math.max(1,Math.ceil(l.length/LPER));if(lv.page>pages)lv.page=pages;
+  $('lcount').textContent=t('records',l.length);
+  $('logsBody').innerHTML=l.length?l.slice((lv.page-1)*LPER,lv.page*LPER).map(x=>`<tr><td class="muted" style="white-space:nowrap">${fmtDT(x.ts)}</td><td><b>${esc(x.user)}</b> <small>@${esc(x.username)}</small></td><td>${x.role&&x.role!=='—'?`<span class="badge r-${esc(x.role)}">${esc(t('role_'+x.role))}</span>`:'—'}</td><td style="white-space:nowrap">${esc(t('a_'+x.action))}</td><td class="muted">${esc(x.detail)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">${t('no_logs')}</td></tr>`;
+  $('lpager').innerHTML=pager(lv.page,pages,'lvGo');
+}
+function lvGo(d){lv.page+=d;renderLogRows();}
+function exportLogs(){
+  const rows=[[t('time'),t('user'),'login',t('u_role'),t('action'),t('detail')]].concat(filteredLogs().map(l=>[new Date(l.ts).toISOString(),l.user,l.username,l.role,t('a_'+l.action),l.detail]));
+  dl('logs.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  tx(()=>addLog('export','logs.csv'));
+}
+async function clearLogs(){if(!await askc(t('clear_logs_q'),t('clear')))return;tx(()=>{S.logs=[];});toast(t('cleared'));pageLogs();}
+
+/* ===================== CHANGES ===================== */
+function pageChanges(){
+  const l=S.changes;
+  $('main').innerHTML=head(t('ch_t'),t('ch_sub'),`<button class="btn ghost" onclick="clearChanges()">${ico('trash',15)}${t('clear')}</button>`)+
+  (l.length?l.map(ch=>{
+    const ed=ch.type==='edit',d=ch.data||{};
+    let body='';
+    if(ed){
+      const tc=d.oldTitle!==d.newTitle,cc=d.oldContent!==d.newContent;
+      body=(tc?`<small>${t('title_chg')}</small><div class="diff"><div class="o"><b>${t('old_v')}:</b> ${esc(d.oldTitle)}</div><div class="n"><b>${t('new_v')}:</b> ${esc(d.newTitle)}</div></div>`:'')+
+      (cc?`<div style="margin-top:8px"><small>${t('text_chg')}</small></div><div class="diff"><div class="o">${esc(plain(d.oldContent))}</div><div class="n">${esc(plain(d.newContent))}</div></div>`:'')+
+      (!tc&&!cc?`<small>${t('only_img')}</small>`:'');
+    }else{
+      const p=d.post||{};
+      body=`<div class="diff" style="grid-template-columns:1fr"><div class="o"><b>${esc(d.postTitle)}</b><br>${esc(plain(p.content||'').slice(0,200))}<br><small>${t('orig_author')}: ${esc(p.authorName||p.author||'—')}</small></div></div>`;
+    }
+    return `<div class="card ch-card${ed?'':' del'}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div><span class="chip ${ed?'green':'red'}">${ed?t('edited'):t('deleted')}</span> <b style="margin-left:6px">${esc(d.postTitle||d.newTitle||'')}</b></div>
+      <div style="text-align:right"><b>@${esc(ch.byUsername)}</b><br><small>${fmtDT(ch.ts)} · ${esc(t('role_'+ch.byRole))}</small></div></div>${body}
+      <div style="margin-top:12px">${ch.restored?`<span class="chip">${t('restored')}</span>`:`<button class="btn ghost sm" onclick="restoreChange(${ch.id})">${ico('undo',14)}${ed?t('revert'):t('restore')}</button>`}</div></div>`;
+  }).join(''):`<div class="card empty">${t('no_changes')}</div>`);
+}
+function restoreChange(id){
+  const r=tx(()=>{
+    if(me.role!=='Admin')return 'x';
+    const ch=S.changes.find(c=>c.id===id);if(!ch||ch.restored)return 'x';
+    const d=ch.data||{};
+    if(ch.type==='delete'){
+      const p=d.post;if(!p)return 'gone';
+      if(S.posts.some(x=>x.id===p.id))p.id=nextId('post');
+      S.posts.push(p);(d.comments||[]).forEach(c=>{c.postId=p.id;S.comments.push(c);});addLog('restore',p.title);
+    }else{
+      const p=S.posts.find(x=>x.id===d.postId);if(!p)return 'gone';
+      p.title=d.oldTitle;p.content=d.oldContent;if(d.oldTags)p.tags=d.oldTags;addLog('restore',p.title);
+    }
+    ch.restored=true;return 'ok';
+  });
+  toast(r==='ok'?t('post_restored'):t('post_gone'),r==='ok'?'success':'error');pageChanges();
+}
+async function clearChanges(){if(!await askc(t('clear_changes_q'),t('clear')))return;tx(()=>{S.changes=[];});toast(t('cleared'));pageChanges();}
+
+/* ===================== DATA ===================== */
+function pageData(){
+  const size=new Blob([JSON.stringify(S)]).size,pct=Math.min(100,size/5e6*100);
+  $('main').innerHTML=head(t('data_t'),t('data_sub'))+`
+  <div class="two"><div class="card"><h3>${t('backup')}</h3><p class="muted" style="margin-bottom:12px">${t('backup_d')}</p><div class="note">${t('warn_backup')}</div>
+   <div class="dl-row"><button class="btn primary" onclick="exportJSON()">${ico('dl',15)}${t('exp_json')}</button><label class="btn ghost">${ico('ul',15)}${t('imp_json')}<input type="file" accept=".json,application/json" hidden onchange="importJSON(this)"></label></div></div>
+  <div class="card"><h3>${t('export_t')}</h3><div class="dl-row"><button class="btn ghost" onclick="exportPostsCsv()">${ico('dl',15)}${t('csv_posts')}</button><button class="btn ghost" onclick="exportUsersCsv()">${ico('dl',15)}${t('csv_users')}</button></div>
+   <h3 style="margin-top:22px">${t('storage')}</h3><div class="use-bar"><i style="width:${pct}%"></i></div><small>${Math.round(size/1024)} KB / ~5000 KB</small></div></div>`;
+}
+function exportJSON(){tx(()=>addLog('export','backup.json'));dl('nexuspanel-backup-'+dayKey(now())+'.json',JSON.stringify(S),'application/json');}
+function exportPostsCsv(){
+  const rows=[['ID',t('post_title'),t('post_cat'),t('u_status'),t('user'),t('time'),'likes',t('s_views'),t('post_tags')]].concat(S.posts.map(p=>[p.id,p.title,t('c_'+p.category),t('st_'+p.status),authorOf(p).name,new Date(p.ts).toISOString(),p.likes.length,p.views||0,p.tags.join(' ')]));
+  dl('posts.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');tx(()=>addLog('export','posts.csv'));
+}
+function exportUsersCsv(){
+  const rows=[['ID',t('u_login'),t('u_name'),t('u_role'),t('u_email'),t('u_status')]].concat(S.users.map(u=>[u.id,u.username,u.name,u.role,u.email||'',u.status]));
+  dl('users.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');tx(()=>addLog('export','users.csv'));
+}
+function importJSON(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    let o;try{o=JSON.parse(r.result);}catch(e){toast(t('imp_bad'),'error');inp.value='';return;}
+    if(!o||!Array.isArray(o.users)||!Array.isArray(o.posts)||!o.users.some(u=>u.role==='Admin'&&u.pass&&u.salt)){toast(t('imp_bad'),'error');inp.value='';return;}
+    if(!await askc(t('imp_q'),t('yes'))){inp.value='';return;}
+    S=o;normalize();addLog('import',f.name,{name:me.name,username:me.username,role:me.role});
+    if(save())forceLogout(t('imp_ok'));
+  };
+  r.readAsText(f);
+}
+
+/* ===================== CHAT ===================== */
+const EMO=['😀','😂','😊','😍','👍','🙏','🔥','🎉','😎','🤔','😢','😅','👏','💪','❤️','✅','👀','🚀','😴','🤝','👋','💡','⭐','🙌'];
+let lastTyping=0,typTimer;
+function pageChat(){
+  $('main').innerHTML=head(t('chat_t'),t('chat_sub'))+`<div class="card chat"><div class="chat-list" id="chatList"></div><div class="typing" id="typing" hidden></div>
+  <div class="chat-in"><div class="emoji-wrap"><button class="icon-btn" onclick="toggleEmoji(event)">${ico('smile',20)}</button><div class="emoji-box" id="emojiBox" hidden>${EMO.map(e=>`<button type="button" onclick="addEmo(this.textContent)">${e}</button>`).join('')}</div></div>
+  <input class="in" id="ci" maxlength="500" placeholder="${esc(t('chat_ph'))}" oninput="typingPing()" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn primary" onclick="sendChat()">${ico('send',15)}<span class="hide-m">${t('send')}</span></button></div></div>`;
+  refreshChat(true);
+}
+function refreshChat(force){
+  const el=$('chatList');if(!el||cur!=='chat')return;
+  const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  if(!S.chats.length){el.innerHTML=`<div class="empty">${t('no_chat')}</div>`;}
+  else{
+    let lastDay='',h='';
+    S.chats.forEach(m=>{
+      const dk=dayKey(m.ts);if(dk!==lastDay){lastDay=dk;h+=`<div class="cday">${dk===dayKey(now())?t('today'):fmtDate(m.ts)}</div>`;}
+      const mine=m.username===me.username,u=uBy(m.username,m.name);
+      h+=`<div class="cmsg${mine?' mine':''}">${avatar(u,32)}<div><div class="cbub"><div class="cname">${mine?t('you'):esc(u.name)}</div><div class="ctext">${esc(m.text)}</div></div><div class="ctime">${fmtTime(m.ts)}${(me.role==='Admin'||mine)?`<a onclick="delChat(${m.id})">${ico('trash',12)}</a>`:''}</div></div></div>`;
+    });
+    el.innerHTML=h;
+  }
+  if(force||atBottom)el.scrollTop=el.scrollHeight;
+  if(chatUnread()>0){tx(()=>{S.chatRead[me.username]=now();});}
+  updateBadges();
+}
+function sendChat(){
+  const inp=$('ci');if(!inp)return;const text=inp.value.trim();if(!text)return;
+  tx(()=>{S.chats.push({id:uid(),username:me.username,name:me.name,text:text.slice(0,500),ts:now()});if(S.chats.length>300)S.chats=S.chats.slice(-300);S.chatRead[me.username]=now();});
+  inp.value='';refreshChat(true);
+}
+function delChat(id){tx(()=>{const m=S.chats.find(x=>x.id===id);if(m&&(me.role==='Admin'||m.username===me.username))S.chats=S.chats.filter(x=>x.id!==id);});refreshChat();}
+function typingPing(){if(now()-lastTyping>1500){lastTyping=now();try{localStorage.setItem('np_typing',JSON.stringify({u:me.username,n:me.name,ts:now()}));}catch(e){}}}
+function showTyping(){
+  const el=$('typing');if(!el||cur!=='chat')return;
+  try{const o=JSON.parse(localStorage.getItem('np_typing')||'null');if(o&&o.u!==me.username&&now()-o.ts<3500){el.hidden=false;el.textContent=t('typing',o.n);clearTimeout(typTimer);typTimer=setTimeout(()=>{el.hidden=true;},3500);}}catch(e){}
+}
+function toggleEmoji(e){e.stopPropagation();const b=$('emojiBox');b.hidden=!b.hidden;}
+function addEmo(s){const i=$('ci');i.value+=s;i.focus();}
+
+/* ===================== SETTINGS ===================== */
+function pageSettings(){
+  const myPosts=S.posts.filter(p=>p.author===me.username).length,myCm=S.comments.filter(c=>c.username===me.username).length;
+  const lk=S.posts.filter(p=>p.author===me.username).reduce((a,p)=>a+p.likes.length,0);
+  $('main').innerHTML=head(t('set_t'),t('set_sub'))+`
+  <div class="set-grid"><div class="card"><h3>${t('profile')}</h3>
+   <div class="av-row">${avatar(me,64)}<div class="dl-row"><label class="btn ghost sm">${ico('ul',14)}${t('upload')}<input type="file" accept="image/*" hidden onchange="pickAvatar(this)"></label>${me.avatar?`<button class="btn sred sm" onclick="rmAvatar()">${t('remove')}</button>`:''}</div></div>
+   <div class="grid2"><div class="fg"><label class="lbl">${t('u_login')}</label><input class="in" value="${esc(me.username)}" readonly style="opacity:.6"></div><div class="fg"><label class="lbl">${t('u_role')}</label><input class="in" value="${esc(t('role_'+me.role))}" readonly style="opacity:.6"></div>
+   <div class="fg"><label class="lbl">${t('u_name')}</label><input class="in" id="st_n" maxlength="60" value="${esc(me.name)}"></div><div class="fg"><label class="lbl">${t('u_email')}</label><input class="in" id="st_e" maxlength="80" value="${esc(me.email||'')}"></div></div>
+   <button class="btn primary" onclick="saveProfile()">${t('save')}</button></div>
+  <div><div class="card"><h3>${t('appearance')}</h3><div class="grid2"><div class="fg"><label class="lbl">${t('lang')}</label><select class="in" onchange="setLang(this.value)">${LANGS.map(l=>`<option value="${l}"${prefs.lang===l?' selected':''}>${{uz:"O'zbekcha",ru:'Русский',en:'English'}[l]}</option>`).join('')}</select></div>
+   <div class="fg"><label class="lbl">${t('theme')}</label><select class="in" onchange="prefs.theme=this.value;savePrefs();applyPrefs();$('themeBtn').innerHTML=ico(prefs.theme==='dark'?'sun':'moon',18)"><option value="light"${prefs.theme==='light'?' selected':''}>${t('th_light')}</option><option value="dark"${prefs.theme==='dark'?' selected':''}>${t('th_dark')}</option></select></div></div></div>
+  <div class="card"><h3>${t('security')}</h3><button class="btn ghost" onclick="openPw(${me.id})">${ico('key',15)}${t('change_pw')}</button><p class="muted" style="margin-top:12px;font-size:13px">${t('session_info')}</p></div>
+  <div class="card"><h3>${t('my_stats')}</h3><div class="row-item"><span class="t">${t('my_posts')}</span><b>${myPosts}</b></div><div class="row-item"><span class="t">${t('my_comments')}</span><b>${myCm}</b></div><div class="row-item"><span class="t">${t('likes_rec')}</span><b>${lk}</b></div></div></div></div>`;
+}
+function saveProfile(){
+  const name=$('st_n').value.trim(),email=$('st_e').value.trim();
+  if(!name){toast(t('fill_req'),'error');return;}
+  tx(()=>{const u=S.users.find(x=>x.id===meId);if(!u)return;u.name=name;u.email=email;addLog('profile',name);});
+  renderApp();go('settings');toast(t('prof_saved'));
+}
+async function pickAvatar(inp){
+  const f=inp.files[0];if(!f)return;
+  try{const d=await compressImg(f,160,.85);tx(()=>{const u=S.users.find(x=>x.id===meId);if(u)u.avatar=d;addLog('profile','avatar');});renderApp();go('settings');}catch(e){toast(t('imp_bad'),'error');}
+}
+function rmAvatar(){tx(()=>{const u=S.users.find(x=>x.id===meId);if(u)u.avatar=null;});renderApp();go('settings');}
+
+/* ===================== global events / init ===================== */
+['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now();},{passive:true}));
+setInterval(()=>{if(me&&Date.now()-lastAct>30*60*1000)forceLogout(t('timeout'));},30000);
+window.addEventListener('storage',e=>{
+  if(e.key===KEY&&e.newValue&&me){
+    try{S=JSON.parse(e.newValue);normalize();}catch(x){return;}
+    const u=S.users.find(x=>x.id===meId);
+    if(!u||u.status!=='active'){forceLogout(t('acc_gone'));return;}
+    me=u;updateBadges();if(cur==='chat')refreshChat();if(openPostId){renderComments();renderPostTop();}
+    const bp=$('bellPanel');if(bp&&bp.classList.contains('open'))renderBell();
+  }
+  if(e.key==='np_typing')showTyping();
+});
+async function init(){
+  applyPrefs();
+  let st=readLS();
+  if(!st||!Array.isArray(st.users)){
+    let old=null;try{old=JSON.parse(localStorage.getItem(OLDKEY));}catch(e){}
+    S=(old&&Array.isArray(old.users))?await migrate(old):await seed();
+    normalize();save();
+  }else{S=st;normalize();}
+  const ss=getSession();
+  if(ss){const u=S.users.find(x=>x.id===ss.uid&&x.status==='active');if(u){me=u;meId=u.id;lastAct=Date.now();enterApp();return;}}
+  renderLogin();
+}
+init();
+</script>
+</body>
+</html>
